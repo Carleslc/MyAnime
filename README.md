@@ -2,7 +2,7 @@
 
 Watch your favourite animes with your usual provider, synchronized with [MyAnimeList](https://myanimelist.net/).
 
-[![ko-fi](https://www.ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/carleslc)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/carleslc)
 
 ![MyAnime](https://i.imgur.com/OnxMvdY.png)
 
