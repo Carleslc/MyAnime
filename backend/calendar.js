@@ -1,192 +1,117 @@
-const { DateTime } = require('luxon');
-const cheerio = require('cheerio');
-const jsonframe = require('jsonframe-cheerio');
-const isEqual = require('lodash.isequal');
-const get = require('./http-utils');
-const handler = require('./error-handler');
+const HOUR = 3600;
+const DAY = 24 * HOUR;
+const CACHE_KEY = 'anime:calendar:anilist:v2';
 
-const tag = 'calendar';
-const refreshSeconds = 60 * 60 * 24;
-const backupTTL = refreshSeconds;
-
-// Alternative: https://www.livechart.me/timetable
-const CALENDAR_URL = 'https://notify.moe/calendar';
-
-function formatDateTime(dateTime) {
-  // https://moment.github.io/luxon/docs/manual/formatting.html#table-of-tokens
-  return dateTime.toFormat('EEE dd/MM/yyyy, HH:mm ZZZZ');
-}
-
-function parse(html) {
-  const _ = cheerio.load(html);
-  jsonframe(_);
-
-  const frame = {
-    airingAnimes: {
-      _s: '.calendar-entry',
-      _d: [
-        {
-          title: '.calendar-entry-title',
-          episode: '.calendar-entry-episode | number',
-          date: '.calendar-entry-time @ datetime',
-        },
-      ],
-    },
-  };
-
-  /*
-    airingAnimes: [
-      {
-        title: "One Piece",
-        episode: "835",
-        date: "2018-05-06T00:30:00Z"
-      },
-      ...
-    ]
-  */
-
-  return _('.week').scrape(frame);
-}
-
-function set(cache, calendar) {
-  // eslint-disable-next-line no-unused-vars
-  cache.add(tag, calendar, { expire: backupTTL, type: 'json' }, (error, _added) => {
-    if (error) {
-      console.error(`Calendar set cache error: ${error.message}`);
-    } else {
-      console.log('Calendar refreshed successfully');
-    }
-  });
-}
-
-function removeCalendarDuplicates(calendar) {
-  const titleEpisodes = {}; // title: [int(episode)]
-  const filteredEntries = [];
-
-  calendar.airingAnimes.forEach((entry) => {
-    const sameTitleEpisodes = titleEpisodes[entry.title];
-    const entryEpisode = parseInt(entry.episode, 10);
-
-    if (sameTitleEpisodes) {
-      // Discard duplicated episodes (keep older date, i.e. first episode added) [previousEpisode === entryEpisode]
-      // Discard older episodes published later (e.g. dubbed versions) [previousEpisode > entryEpisode]
-      if (!sameTitleEpisodes.some((previousEpisode) => previousEpisode >= entryEpisode)) {
-        filteredEntries.push(entry);
-        sameTitleEpisodes.push(entryEpisode);
+const query = `
+  query Calendar($page: Int!, $from: Int!, $to: Int!) {
+    Page(page: $page, perPage: 50) {
+      pageInfo { hasNextPage }
+      airingSchedules(airingAt_greater: $from, airingAt_lesser: $to, sort: TIME) {
+        episode
+        airingAt
+        media { idMal title { romaji english } }
       }
-    } else {
-      filteredEntries.push(entry);
-      titleEpisodes[entry.title] = [entryEpisode];
     }
-  });
+  }`;
 
-  return {
-    airingAnimes: filteredEntries
-  };
+async function requestPage(variables) {
+  const response = await fetch('https://graphql.anilist.co', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error(`AniList HTTP ${response.status}`);
+  const { data, errors } = await response.json();
+  if (errors?.length) throw new Error(errors[0].message);
+  return data?.Page;
 }
 
-function clean(calendar) {
-  try {
-    return removeCalendarDuplicates(calendar);
-  } catch (e) {
-    console.error('Cannot clean calendar', e);
-    return calendar;
+async function retrieve(now, loadPage = requestPage) {
+  // Include yesterday for time zones and delayed releases, plus the next full week.
+  const from = now - DAY;
+  const to = now + 8 * DAY;
+  const episodes = new Map();
+  for (let page = 1; page <= 25; page += 1) {
+    const result = await loadPage({ page, from, to });
+    if (!Array.isArray(result?.airingSchedules) || typeof result.pageInfo?.hasNextPage !== 'boolean') {
+      throw new Error('Invalid AniList page');
+    }
+    for (const { media, episode, airingAt } of result.airingSchedules) {
+      const malId = media?.idMal;
+      const title = media?.title?.romaji || media?.title?.english;
+      if (
+        !title ||
+        (malId !== null && (!Number.isInteger(malId) || malId <= 0)) ||
+        !Number.isInteger(episode) ||
+        episode <= 0 ||
+        !Number.isInteger(airingAt) ||
+        airingAt <= from ||
+        airingAt >= to
+      ) {
+        continue;
+      }
+
+      const series = malId === null ? `title:${title}` : `mal:${malId}`;
+      const key = `${series}:${episode}`;
+      const date = new Date(airingAt * 1000).toISOString();
+      if (!episodes.has(key) || date < episodes.get(key).date) {
+        episodes.set(key, { malId, title, episode, date });
+      }
+    }
+    if (!result.pageInfo.hasNextPage) {
+      const airingAnimes = [...episodes.values()].sort((a, b) => a.date.localeCompare(b.date));
+      if (!airingAnimes.length) throw new Error('Empty AniList calendar');
+      return { airingAnimes };
+    }
   }
+  throw new Error('AniList pagination limit reached');
 }
 
-function getCurrentCalendar(cache) {
-  return new Promise((resolve, reject) => {
-    cache.get(tag, (error, entries) => {
-      if (error) {
-        console.error(`Calendar get cache error: ${error.message}`);
-        reject(error);
-      } else if (entries.length > 0) {
-        resolve(entries[0].body);
-      } else {
-        console.warn('Calendar not cached!');
-        resolve(null);
+function createCalendar(redis, load = retrieve, clock = () => Math.floor(Date.now() / 1000)) {
+  let snapshot;
+  let pending;
+  let retryAfter = 0;
+
+  async function refresh(now) {
+    if (redis?.isReady) {
+      try {
+        const saved = JSON.parse(await redis.get(CACHE_KEY));
+        if (saved?.calendar?.airingAnimes?.length && (!snapshot || saved.at > snapshot.at)) snapshot = saved;
+        if (snapshot && now - snapshot.at < HOUR) return snapshot.calendar;
+      } catch (error) {
+        console.warn('Calendar cache read failed', error.message);
       }
-    });
-  });
-}
-
-function fetch(cache) {
-  return new Promise((resolve, reject) => {
-    function retrieve() {
-      get(CALENDAR_URL)
-        .then((html) => {
-          const calendar = clean(parse(html));
-          console.log('Calendar retrieved');
-          const calendarData = JSON.stringify(calendar);
-          if (cache) {
-            set(cache, calendarData);
-          }
-          resolve(calendarData);
-        })
-        .catch(reject);
     }
-    if (cache) {
-      getCurrentCalendar(cache)
-        .then((calendarData) => {
-          if (calendarData !== null) {
-            resolve(calendarData);
-          } else {
-            retrieve();
-          }
-        })
-        .catch(reject);
-    } else retrieve();
-  });
-}
-
-function expire(cache) {
-  return new Promise((resolve, reject) => {
-    cache.del(tag, (error, n) => {
-      if (error) {
-        console.error(`Calendar del cache error: ${error.message}`);
-        reject(error);
-      } else if (n > 0) {
-        console.log('Expired calendar entries');
+    try {
+      const calendar = await load(now);
+      snapshot = { at: now, calendar };
+      if (redis?.isReady) {
+        redis
+          .set(CACHE_KEY, JSON.stringify(snapshot), { EX: DAY })
+          .catch((error) => console.warn('Calendar cache write failed', error.message));
       }
-      resolve();
-    });
-  });
-}
-
-function refreshTask(cache) {
-  function refresh() {
-    console.log(`[${formatDateTime(DateTime.utc())}] Refreshing calendar...`);
-    fetch()
-      .then((newCalendar) => {
-        getCurrentCalendar(cache).then((oldCalendar) => {
-          if (oldCalendar === null || !isEqual(oldCalendar, newCalendar)) {
-            expire(cache).then(() => {
-              set(cache, newCalendar);
-            });
-          } else {
-            console.log('Calendar is already up to date');
-          }
-        });
-      })
-      .catch(handler.httpConsole());
+      return calendar;
+    } catch (error) {
+      retryAfter = now + 120;
+      if (!snapshot || now - snapshot.at >= DAY) throw error;
+      console.warn('Serving cached calendar', error.message);
+      return snapshot.calendar;
+    }
   }
-  setImmediate(refresh);
-  const now = DateTime.utc();
-  const scheduleLoop = now.startOf('day').plus({ days: 1, hours: 1, minutes: 1 }); // some delay to wait for an update at notify.moe/calendar
-  const scheduleLoopMillis = scheduleLoop.diff(now).toObject().milliseconds;
-  console.log(
-    `Refresh loop will start in ${(scheduleLoopMillis / 1000 / 3600).toFixed(2)} hours at ${formatDateTime(
-      scheduleLoop
-    )}`
-  );
-  setTimeout(function scheduleRefresh() {
-    refresh();
-    setInterval(refresh, refreshSeconds * 1000);
-  }, scheduleLoopMillis);
+
+  return function getCalendar() {
+    const now = clock();
+    if (snapshot && now - snapshot.at < HOUR) return Promise.resolve(snapshot.calendar);
+    if (now < retryAfter) {
+      if (snapshot && now - snapshot.at < DAY) return Promise.resolve(snapshot.calendar);
+      return Promise.reject(new Error('Calendar temporarily unavailable'));
+    }
+    pending ??= refresh(now).finally(() => {
+      pending = undefined;
+    });
+    return pending;
+  };
 }
 
-module.exports = {
-  fetch,
-  expire,
-  refreshTask,
-};
+module.exports = { createCalendar, retrieve };

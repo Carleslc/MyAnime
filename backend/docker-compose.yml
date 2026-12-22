@@ -1,8 +1,6 @@
-version: '3'
-
 services:
   my-anime:
-    image: node:alpine
+    image: node:24-alpine
     container_name: my-anime
     restart: unless-stopped
     volumes:
@@ -10,14 +8,13 @@ services:
     ports:
       - 3000:3000
     environment:
-      - WHITELIST=my-anime.netlify.app,anime.carleslc.me,carleslc.me
       - REDIS_HOST=my-anime-redis-cache
       - NODE_ENV=production
       - PORT=3000
     links:
       - redis
     working_dir: /var/www/app
-    command: sh -c 'npm i && node server.js'
+    command: sh -c 'npm ci --omit=dev && npm start'
   redis:
     image: redis
     container_name: my-anime-redis-cache
