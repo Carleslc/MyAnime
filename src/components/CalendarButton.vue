@@ -5,7 +5,7 @@
     active-class="bg-secondary text-white"
     :aria-label="$t('animeCalendar')"
     :label="icon ? '' : $t('animeCalendar')"
-    :caption="$t('animeCalendarDescription')"
+    :caption="icon ? $t('animeCalendar') : $t('animeCalendarDescription')"
   />
 </template>
 

@@ -11,7 +11,7 @@ export default {
   watchStartDate: 'Empezaste a verlo el {date}',
   watchFinishDate: 'Terminaste de verlo el {date}',
   animeCalendar: 'Calendario Anime',
-  animeCalendarDescription: 'Emisiones semanales y estrenos por temporada',
+  animeCalendarDescription: 'Emisión semanal y estrenos',
   schedule: {
     week: 'Semana',
     seasons: 'Temporadas',
