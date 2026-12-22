@@ -170,6 +170,28 @@ export class MyAnimeList extends API {
     return { items: data.data.map(({ node }) => node), more: Boolean(data.paging?.next && data.data.length) };
   }
 
+  async seasonAnime({ year, name }) {
+    const items = new Map();
+    let offset = 0;
+    while (true) {
+      const { data, paging } = await this.catalogue(`/anime/season/${year}/${name}`, {
+        sort: 'anime_num_list_users',
+        fields: 'main_picture,media_type,start_date,start_season,status,studios,my_list_status{status}',
+        limit: 500,
+        offset,
+      }).catch((error) => {
+        // MAL can return not_found for seasons without announcements yet.
+        if (!offset && error.response?.status === 404 && error.response.data?.error === 'not_found') return { data: [] };
+        throw error;
+      });
+      const previous = items.size;
+      for (const { node } of data) items.set(node.id, node);
+      if (!paging?.next || previous === items.size) break;
+      offset += data.length;
+    }
+    return [...items.values()];
+  }
+
   async animeDetails(id) {
     const anime = await this.catalogue(`/anime/${id}`, {
       fields: [

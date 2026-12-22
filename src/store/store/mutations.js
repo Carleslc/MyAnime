@@ -31,9 +31,14 @@ export default {
   setCatalogue(state, results) {
     state.catalogue = results;
   },
+  setSeason(state, { key, items }) {
+    state.seasons[key] = { items, updatedAt: Date.now() };
+  },
   updateCatalogue(state, { id, update }) {
-    const item = state.catalogue?.items.find((entry) => entry.id === id);
-    if (item) item.my_list_status = update;
+    for (const results of [state.catalogue, ...Object.values(state.seasons || {})]) {
+      const item = results?.items.find((entry) => entry.id === id);
+      if (item) item.my_list_status = update;
+    }
   },
   resetAnimes(state) {
     state.api.resetOffsets();
@@ -51,6 +56,8 @@ export default {
     state.api = api;
   },
   setUsername(state, username) {
+    // Login and account changes invalidate personal list badges. Initial list loading does not.
+    state.seasons = {};
     state.username = username;
   },
   setPicture(state, picture) {
@@ -104,8 +111,13 @@ export default {
   tick(state) {
     state.now = Date.now();
   },
-  setCalendar(state, calendar) {
+  setCalendar(state, { calendar, airingAnimes }) {
     state.calendar = calendar;
+    state.airingAnimes = airingAnimes;
+    state.calendarFailed = false;
+  },
+  calendarUnavailable(state) {
+    state.calendarFailed = true;
   },
   loading(state) {
     state.loading += 1;

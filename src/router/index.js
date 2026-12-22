@@ -9,7 +9,7 @@ let stopRestoring;
 function gridKey(route) {
   const { status, username } = store.state.store;
   if (route.name === 'home') return `${status}:${username}`;
-  if (route.name === 'search') return route.fullPath;
+  if (route.name === 'search' || route.name === 'calendar') return route.fullPath;
 }
 
 // Saving from the details page invalidates the paginated lists. Scroll

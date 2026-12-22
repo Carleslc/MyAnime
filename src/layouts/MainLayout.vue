@@ -82,7 +82,7 @@
       <q-list v-if="settings" dark class="column justify-start full-height">
         <avatar size="72px" class="col-auto q-py-md" />
         <q-item-section class="col-auto">
-          <calendar-button />
+          <calendar-button @click="settings = false" />
         </q-item-section>
         <div class="col row q-pt-lg">
           <div class="col-auto full-width q-pl-md q-pr-sm">
@@ -215,7 +215,7 @@ export default {
   mounted() {
     this.clock = setInterval(this.tick, 60000);
     this.refresh = setInterval(() => {
-      if (this.userFetched || this.$route.name === 'anime') this.fetchCalendar();
+      if (this.userFetched || ['anime', 'calendar'].includes(this.$route.name)) this.fetchCalendar();
     }, 3600000);
   },
   beforeUnmount() {
@@ -248,7 +248,7 @@ export default {
       }
     },
     showProviderPopup() {
-      if (!document.activeElement?.closest('.anime-details, .catalogue-search, .q-menu')) {
+      if (!document.activeElement?.closest('.anime-details, .catalogue-search, .anime-calendar, .q-menu')) {
         this.$refs.providerSelect?.showPopup();
       }
     },

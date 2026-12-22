@@ -30,7 +30,10 @@ export function newState() {
       'plan-to-watch': [],
     },
     catalogue: null,
+    seasons: {},
     calendar: {},
+    airingAnimes: [],
+    calendarFailed: false,
     now: Date.now(),
   };
 }

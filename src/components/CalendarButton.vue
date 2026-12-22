@@ -1,9 +1,9 @@
 <template>
   <item-button
     icon="date_range"
-    href="https://anichart.net/airing"
+    :to="{ name: 'calendar' }"
+    active-class="bg-secondary text-white"
     :aria-label="$t('animeCalendar')"
-    target="_blank"
     :label="icon ? '' : $t('animeCalendar')"
     :caption="$t('animeCalendarDescription')"
   />

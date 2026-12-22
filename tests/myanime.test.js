@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { Settings } from 'luxon';
 import { Anime } from '@/model/Anime';
 import { MyAnimeList } from '@/api/MyAnimeList';
-import { indexCalendar } from '@/api/Backend';
+import Backend, { indexCalendar } from '@/api/Backend';
 import { findAiring } from '@/model/airing';
 import { providersFor, restoreProviders } from '@/model/providers';
 import actions from '@/store/store/actions';
@@ -53,14 +53,30 @@ it('requests the calendar once after sign-in, even with an empty list', async ()
   expect(state.loading).toBe(0);
 });
 
+it('shares the schedule request with lists and can retry a broken response', async () => {
+  const backend = new Backend();
+  const episode = { malId: 21, episode: 3, title: 'One Piece', date: '2026-12-21T11:00:00Z', cover: 'poster.jpg' };
+  backend.axios.get = vi.fn()
+    .mockResolvedValueOnce({ data: { airingAnimes: [null, { ...episode, date: 'invalid' }] } })
+    .mockResolvedValueOnce({ data: { airingAnimes: [null, episode] } });
+  await expect(backend.getCalendar()).rejects.toThrow('Empty calendar');
+  const [schedule, lists] = await Promise.all([backend.getCalendar(), backend.getCalendar()]);
+  expect(backend.axios.get).toHaveBeenCalledTimes(2);
+  expect(schedule.airingAnimes).toEqual([episode]);
+  expect(lists.calendar['mal:21'][3]).toBe(episode.date);
+});
+
 it('keeps the previous calendar without reporting a login error when the calendar is down', async () => {
   const { Notify } = await import('quasar');
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const backend = { getCalendar: vi.fn().mockRejectedValue(new Error('502')) };
-  const commit = vi.fn();
-  await actions.fetchCalendar({ state: { backend }, commit });
+  const state = { backend, calendar: { 'mal:21': { 1: '2026-12-21T11:00:00Z' } }, airingAnimes: [{ malId: 21 }] };
+  const commit = (key, payload) => mutations[key](state, payload);
+  await actions.fetchCalendar({ state, commit });
   warn.mockRestore();
-  expect(commit).not.toHaveBeenCalled();
+  expect(state.calendarFailed).toBe(true);
+  expect(state.calendar['mal:21'][1]).toBe('2026-12-21T11:00:00Z');
+  expect(state.airingAnimes).toEqual([{ malId: 21 }]);
   expect(Notify.create).not.toHaveBeenCalled();
 });
 

@@ -1,2 +1,3 @@
 /search    /index.html    200
+/airing    /index.html    200
 /anime/*   /index.html    200

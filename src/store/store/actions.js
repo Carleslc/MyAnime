@@ -48,6 +48,7 @@ export default {
       commit('setCalendar', await backend.getCalendar());
     } catch (error) {
       // Keep the last schedule and allow MAL broadcast estimates while offline.
+      commit('calendarUnavailable');
       console.warn('Calendar unavailable', error.message);
     }
   },

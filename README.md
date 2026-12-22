@@ -46,7 +46,13 @@ MyAnime records the local start date when you mark the first episode as watched 
 
 ## Airing schedule
 
-[Anime airing times](https://anichart.net/airing) come from [AniList](https://anilist.co/). MyAnime matches series by MyAnimeList ID. For entries without an ID it checks your selected title first, then the main title, English and Japanese titles, and synonyms. Anime details show the next scheduled broadcast or the first episode of an upcoming series, independently of your progress. Times appear in your time zone. Weekly estimates from MyAnimeList are labelled as estimates. Some providers include an estimated publication delay. The actual release can vary by region and subtitle availability.
+Open **Anime Calendar** from the toolbar or **Settings** without signing in. Choose **Week** to see the next seven days of episodes in local time.
+
+Choose **Seasons** to browse the current season and the next three on MyAnimeList. Upcoming premieres appear first in date order. When only a month or year is known, the calendar shows that instead of guessing a release day. Filter by format to find TV series, films and other releases. Open a card for details or to add a title to Plan to Watch. Going back restores the selected day or season, format and scroll position.
+
+The MyAnime server gets airing times and covers from [AniList](https://anilist.co/). MyAnime matches series by MyAnimeList ID and displays your preferred title. For episodes without an ID, the calendar checks the selected title, main title, English and Japanese titles, and synonyms in your loaded lists. If it cannot identify a single match, the card opens a title search. If the schedule cannot refresh, you can retry or open [AniChart](https://anichart.net/airing). The last available schedule stays visible while you browse.
+
+Anime details show the next scheduled broadcast or the first episode of an upcoming series, independently of your progress. Weekly estimates from MyAnimeList are labelled as estimates. Some providers include an estimated publication delay. The actual release can vary by region and subtitle availability.
 
 ## Providers and search tools
 

@@ -2,12 +2,22 @@ import { newAxios } from './API';
 
 const API_URL = import.meta.env.VITE_API_URL || '';
 
+function validEntry(entry) {
+  return (
+    typeof entry?.title === 'string' &&
+    entry.title.trim() &&
+    (entry.malId == null || (Number.isInteger(entry.malId) && entry.malId > 0)) &&
+    Number.isInteger(Number(entry.episode)) &&
+    entry.episode > 0 &&
+    Number.isFinite(Date.parse(entry.date))
+  );
+}
+
 export function indexCalendar(airingAnimes) {
   const calendar = Object.create(null);
   for (const { malId, title, episode, date } of airingAnimes) {
     // Older servers only sent the title. Never match a different MAL ID by title.
     const key = malId ? `mal:${malId}` : `title:${title}`;
-    if (!Number.isInteger(Number(episode)) || episode <= 0 || !Number.isFinite(Date.parse(date))) continue;
     const episodes = (calendar[key] ??= {});
     episodes[episode] = date;
   }
@@ -19,8 +29,19 @@ export default class Backend {
     this.axios = newAxios({ baseUrl: API_URL, timeout: 20000 });
   }
 
-  async getCalendar() {
+  getCalendar() {
+    // The calendar page and the user's lists can load at the same time.
+    this.pending ??= this.fetchCalendar().finally(() => {
+      this.pending = null;
+    });
+    return this.pending;
+  }
+
+  async fetchCalendar() {
     const { data } = await this.axios.get('/calendar');
-    return indexCalendar(data.airingAnimes);
+    if (!Array.isArray(data?.airingAnimes)) throw new Error('Invalid calendar');
+    const airingAnimes = data.airingAnimes.filter(validEntry);
+    if (!airingAnimes.length) throw new Error('Empty calendar');
+    return { airingAnimes, calendar: indexCalendar(airingAnimes) };
   }
 }

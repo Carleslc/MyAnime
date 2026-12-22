@@ -5,6 +5,7 @@ const routes = [
     children: [
       { name: 'home', path: '', component: () => import('@/pages/Index.vue') },
       { name: 'search', path: 'search', component: () => import('@/pages/AnimeSearch.vue') },
+      { name: 'calendar', path: 'airing', component: () => import('@/pages/AnimeCalendar.vue') },
       { name: 'anime', path: 'anime/:id(\\d+)', component: () => import('@/pages/AnimeDetails.vue') },
     ],
   },

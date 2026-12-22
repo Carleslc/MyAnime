@@ -40,7 +40,11 @@ curl --retry 8 --retry-connrefused --retry-delay 3 -fsS http://localhost:3000/ca
 curl -fsS https://anime.carleslc.me/calendar
 ```
 
-`GET /calendar` returns JSON with one entry per MyAnimeList ID and episode. When AniList has no MyAnimeList link, the entry has `malId: null` and is grouped by title and episode. MyAnime matches the ID first. For unlinked entries only, it checks exact titles in order of preference, starting with the user's per-series selection, then the main title, English title, Japanese title and synonyms from MyAnimeList.
+The frontend route `/airing` shows seven days starting today in the viewer's time zone. The optional `day=YYYY-MM-DD` query selects a date in that window. Keep `/calendar` reserved for the JSON API.
+
+The **Seasons** view uses `/airing?season=2027-winter` with an optional `format=tv` filter. MyAnime requests the selected season from the MyAnimeList catalogue, independently of the weekly API. The four available seasons start with the current quarter in Japan. The app caches seasonal results in memory for an hour and clears them when switching users.
+
+`GET /calendar` returns one entry per MyAnimeList ID and episode with an optional `cover` URL. When AniList has no MyAnimeList link, the entry has `malId: null` and is grouped by title and episode. MyAnime matches the ID first. For unlinked entries only, it checks exact titles in order of preference, starting with the user's per-series selection, then the main title, English title, Japanese title and synonyms from MyAnimeList.
 
 ```json
 {
