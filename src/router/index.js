@@ -1,30 +1,57 @@
-import Vue from 'vue';
-import VueRouter from 'vue-router';
-
+import { createRouter, createWebHistory } from 'vue-router';
+import store from '@/store';
 import routes from './routes';
 
-Vue.use(VueRouter);
-
-/*
- * If not building with SSR mode, you can
- * directly export the Router instantiation;
- *
- * The function below can be async too; either use
- * async/await or return a Promise which resolves
- * with the Router instance.
- */
-
-export default function (/* { store, ssrContext } */) {
-  const Router = new VueRouter({
-    scrollBehavior: () => ({ x: 0, y: 0 }),
-    routes,
-
-    // Leave these as they are and change in quasar.conf.js instead!
-    // quasar.conf.js -> build -> vueRouterMode
-    // quasar.conf.js -> build -> publicPath
-    mode: process.env.VUE_ROUTER_MODE,
-    base: process.env.VUE_ROUTER_BASE,
-  });
-
-  return Router;
+// The three lists share a URL. Returning via a tab also creates a new
+// history entry, for which Vue Router has no saved scroll position.
+let origin;
+let stopRestoring;
+function gridKey(route) {
+  const { status, username } = store.state.store;
+  if (route.name === 'home') return `${status}:${username}`;
+  if (route.name === 'search') return route.fullPath;
 }
+
+// Saving from the details page invalidates the paginated lists. Scroll
+// to each newly rendered end so QInfiniteScroll can load the next page.
+function restoreList(to, { top, key, count }) {
+  const state = store.state.store;
+  const listSize = () => state.animes[state.status].length;
+  if (!top || listSize() >= count) return;
+
+  stopRestoring = store.watch(
+    () => [gridKey(to), listSize(), state.loading],
+    () => {
+      if (gridKey(to) !== key || state.api.hasError) return stopRestoring();
+      if (state.loading) return;
+      window.scrollTo(0, top);
+      if (window.scrollY >= top - 1 || listSize() >= count || !state.api.hasNext(state.username, state.status)) {
+        stopRestoring();
+      }
+    },
+    { flush: 'post' },
+  );
+}
+
+const router = createRouter({
+  history: createWebHistory(),
+  scrollBehavior(to, from, saved) {
+    if (from.name === 'anime' && origin && origin.key === gridKey(to)) {
+      if (to.name === 'home') restoreList(to, origin);
+      return { top: origin.top };
+    }
+    return saved || { left: 0, top: 0 };
+  },
+  routes,
+});
+
+router.beforeEach((to, from) => {
+  stopRestoring?.();
+  if (to.name === 'anime' && from.name !== 'anime') {
+    const key = gridKey(from);
+    const count = store.getters['store/animesFilterByStatus'].length;
+    origin = key ? { key, top: window.scrollY, count } : null;
+  }
+});
+
+export default router;

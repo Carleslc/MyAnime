@@ -1,15 +1,9 @@
-export default async ({ Vue }) => {
-  function kebabCase(s) {
-    return s
-      .replace(/([a-z])([A-Z])/g, '$1-$2')
-      .replace(/\s+/g, '-')
-      .toLowerCase();
+import { defineAsyncComponent } from 'vue';
+
+const components = import.meta.glob('../components/*.vue');
+
+export default function registerComponents(app) {
+  for (const [path, component] of Object.entries(components)) {
+    app.component(path.split('/').pop().replace('.vue', ''), defineAsyncComponent(component));
   }
-
-  const ComponentContext = require.context('components/', true, /\.vue$/i, 'lazy');
-
-  ComponentContext.keys().forEach((componentFilePath) => {
-    const componentName = kebabCase(componentFilePath.split('/').pop().split('.')[0]);
-    Vue.component(componentName, () => ComponentContext(componentFilePath));
-  });
-};
+}

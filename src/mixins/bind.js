@@ -1,7 +1,8 @@
 export default function bindValue(name, type) {
   const mixin = {
+    emits: ['update:modelValue'],
     props: {
-      value: {
+      modelValue: {
         type,
         required: true,
       },
@@ -11,10 +12,10 @@ export default function bindValue(name, type) {
 
   mixin.computed[name] = {
     get() {
-      return this.value;
+      return this.modelValue;
     },
     set(value) {
-      this.$emit('input', value);
+      this.$emit('update:modelValue', value);
     },
   };
 

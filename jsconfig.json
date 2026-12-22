@@ -1,6 +1,6 @@
 {
   "vueCompilerOptions": {
-    "target": 2,
+    "target": 3,
     "extensions": [".vue"]
   },
   "compilerOptions": {
@@ -13,7 +13,7 @@
       "pages/*": ["src/pages/*"],
       "assets/*": ["src/assets/*"],
       "boot/*": ["src/boot/*"],
-      "vue$": ["node_modules/vue/dist/vue.esm.js"]
+      "@/*": ["src/*"]
     }
   },
   "exclude": ["dist", ".quasar", "node_modules"]

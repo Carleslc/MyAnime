@@ -8,7 +8,7 @@ export function registerKeyListeners(keyListeners) {
     mounted() {
       document.addEventListener('keydown', this.keyListener);
     },
-    beforeDestroy() {
+    beforeUnmount() {
       document.removeEventListener('keydown', this.keyListener);
     },
     methods: {
