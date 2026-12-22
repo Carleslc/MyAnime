@@ -1,5 +1,4 @@
 import axios from 'axios';
-import qs from 'qs';
 import { LocalStorage } from 'quasar';
 import { DateTime } from 'luxon';
 import { SubscriptionQueue } from '@/utils/subscription';
@@ -8,7 +7,7 @@ import { AuthenticationNeededException, notifyError } from '@/utils/errors';
 const CORS_PROXY_URL = 'https://cors.carleslc.me/';
 
 export function encodeParams(params) {
-  return qs.stringify(params);
+  return new URLSearchParams(params).toString();
 }
 
 function wrapCORS(baseUrl, cors) {
@@ -37,14 +36,7 @@ export function newAxios(args) {
     ...opts,
   };
 
-  const client = axios.create(config);
-
-  /* client.interceptors.request.use((request) => {
-    console.log(request);
-    return request;
-  }); */
-
-  return client;
+  return axios.create(config);
 }
 
 export class API {
@@ -180,19 +172,17 @@ export class API {
     });
   }
 
-  wrapResponse(promise) {
+  async wrapResponse(promise) {
     this.error = null;
-    return promise
-      .catch((e) => {
-        this.error = e;
-        this.onError(e);
-      })
-      .then((response) => {
-        return {
-          ...response,
-          ok: !this.error,
-        };
-      });
+    try {
+      const response = await promise;
+      return { ...response, ok: true };
+    } catch (error) {
+      // Axios errors include the request body and authorization headers.
+      this.error = new Error(error.message);
+      this.onError(error);
+      return { ok: false };
+    }
   }
 
   url(endpoint, opts) {
@@ -220,13 +210,9 @@ export class API {
     return this.formEncoded(this.axios.put, endpoint, data, opts);
   }
 
-  // eslint-disable-next-line class-methods-use-this
   onError(e) {
     if (e.response) {
       console.error(`${e.response.status} ${e.response.statusText}`);
-      if (e.response.data) {
-        console.error(e.response.data);
-      }
     }
     notifyError(e);
   }
@@ -264,10 +250,7 @@ export class API {
   }
 
   // Template
-
-  /* eslint-disable no-empty-function */
   /* eslint-disable no-unused-vars */
-  /* eslint-disable class-methods-use-this */
 
   animeUrl(anime) {
     return this.homeUrl;

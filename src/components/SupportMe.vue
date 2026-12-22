@@ -1,31 +1,42 @@
 <template>
-  <q-btn
+  <tooltip-button
+    align-end
     type="a"
     href="https://ko-fi.com/carleslc"
     target="_blank"
     color="purple"
     label="<3"
-    icon="img:kofi.png"
+    aria-label="Ko-fi"
+    icon="img:/kofi.png"
   >
-    <q-tooltip transition-show="fade" transition-hide="fade" content-class="bg-primary shadow-2 no-scroll">
-      <div v-html="donate" />
-    </q-tooltip>
-  </q-btn>
+    <template #tooltip>
+      <div class="donation-message">
+        <div v-for="line in paragraphs" :key="line">{{ line }}</div>
+      </div>
+    </template>
+  </tooltip-button>
 </template>
 
 <script>
-import { nl2br } from '@/utils/strings';
+import TooltipButton from '@/components/TooltipButton.vue';
 
 export default {
+  components: { TooltipButton },
   computed: {
-    donate() {
-      return nl2br(this.$t('donate'));
+    paragraphs() {
+      return this.$t('donate').trim().split(/\s*\n\s*/);
     },
   },
 };
 </script>
 
 <style>
+.donation-message {
+  display: grid;
+  gap: 1.5em;
+  text-wrap: balance;
+}
+
 .q-icon > img {
   width: 2rem;
   height: 2rem;

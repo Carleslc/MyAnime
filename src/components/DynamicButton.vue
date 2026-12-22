@@ -1,9 +1,14 @@
 <template>
-  <div v-if="open" :aria-label="aria" class="clickable non-selectable" @click="openOnce">
-    <slot></slot>
-  </div>
-  <a v-else :href="href" target="_blank" :aria-label="aria" class="non-selectable" @mousedown.prevent>
-    <slot></slot>
+  <a
+    :href="href"
+    target="_blank"
+    rel="noopener"
+    :aria-label="aria"
+    class="non-selectable"
+    @click.exact="openOnce"
+    @mousedown.prevent
+  >
+    <slot />
   </a>
 </template>
 
@@ -29,7 +34,9 @@ export default {
     };
   },
   methods: {
-    async openOnce() {
+    async openOnce(event) {
+      if (!this.open) return;
+      event.preventDefault();
       if (!this.isOpening) {
         this.isOpening = true;
         await this.open();

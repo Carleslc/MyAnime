@@ -7,23 +7,25 @@
     </q-card-section>
     <q-separator />
     <q-card-section>
+      <div v-if="anime.watchStartDate">{{ $t('watchStartDate', { date: date(anime.watchStartDate) }) }}</div>
+      <div v-if="anime.watchFinishDate">{{ $t('watchFinishDate', { date: date(anime.watchFinishDate) }) }}</div>
       <q-list class="column">
         <div class="row">
           <q-item-section>
-            <q-item-label v-t="'selectProvider'" header class="q-pt-none q-px-sm" />
+            <q-item-label header class="q-pt-none q-px-sm">{{ $t('selectProvider') }}</q-item-label>
             <provider-select
-              :value="provider"
+              :model-value="provider"
               options-dense
               standout="filter-options"
               :tooltip="false"
-              @input="updateProvider"
+              @update:model-value="updateProvider"
             />
           </q-item-section>
         </div>
         <div v-if="anime.titles.length > 1" class="row">
           <q-item-section>
-            <q-item-label v-t="'selectTitle'" header class="q-px-sm" />
-            <title-select :value="title" :titles="anime.titles" @input="updateTitle" />
+            <q-item-label header class="q-px-sm">{{ $t('selectTitle') }}</q-item-label>
+            <title-select :model-value="title" :titles="anime.titles" @update:model-value="updateTitle" />
           </q-item-section>
         </div>
       </q-list>
@@ -34,6 +36,7 @@
 
 <script>
 import { mapState, mapGetters, mapMutations } from 'vuex';
+import { formatDate } from '@/model/catalogue';
 
 export default {
   props: {
@@ -44,6 +47,7 @@ export default {
   },
   computed: {
     ...mapState('store', {
+      language: 'language',
       animeUrl({ api }) {
         return api.animeUrl(this.anime);
       },
@@ -58,6 +62,9 @@ export default {
   },
   methods: {
     ...mapMutations('store', ['setProviderByTitle', 'setAlternativeTitle']),
+    date(value) {
+      return formatDate(value, this.language);
+    },
     updateProvider(provider) {
       this.setProviderByTitle({
         title: this.title,

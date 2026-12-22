@@ -2,7 +2,7 @@
 
 Watch your favourite animes with your usual provider, synchronized with [MyAnimeList](https://myanimelist.net/).
 
-[![ko-fi](https://www.ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/carleslc)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/carleslc)
 
 ![MyAnime](https://i.imgur.com/OnxMvdY.png)
 
@@ -26,6 +26,12 @@ Click on "Next episode" at the top right corner of an episode to mark it as watc
 
 When updating your watched episodes in MyAnimeList then the next episode will be shown, waiting for you to be watched.
 
+## Search and anime details
+
+Open **Search** and enter at least three characters of a title. Browse the grid without signing in. More results load as you scroll. Open a result to see its synopsis, score, studios and airing dates. The info button on every list card opens the same page. Clicking the cover in a list still opens your provider.
+
+Sign in to set **My list** to Watching, On Hold, Plan to Watch, Completed or Dropped. You can start watching without adding the anime to Plan to Watch first. Status changes sync with MyAnimeList immediately. The episode count syncs one second after you stop typing, or immediately if you press Enter or leave the field. Completed and dropped titles remain searchable.
+
 ## Features
 
 - Cover images and links for the series in which you are interested.
@@ -36,33 +42,31 @@ When updating your watched episodes in MyAnimeList then the next episode will be
 
 Your preferences are saved in the browser, so you only need to change them when you need it. User is automatically retrieved based on the last user used.
 
-## Supported providers
+MyAnime records the local start date when you mark the first episode as watched and the finish date when you complete the series. Existing personal dates are preserved. A single-episode film can set both dates together.
 
-- [MyAnimeList](https://myanimelist.net/)
-- [Crunchyroll](https://www.crunchyroll.com/)
-- [Netflix](https://www.netflix.com/)
-- [Google](https://www.google.com/)
-- 🇬🇧 [9Anime](https://9anime.to/)
-- 🇬🇧 [Zoro](https://zoro.to/)
-- 🇬🇧 [YugenAnime](https://yugen.to/)
-- 🇬🇧 [GogoAnime](https://gogoanime.bid/)
-- 🇬🇧 [GogoAnime.page](https://gogoanime.page/)
-- 🇬🇧 [AnimeSuge](https://animesuge.to/)
-- 🇬🇧 [animepahe](https://animepahe.ru/)
-- 🇬🇧 [AnimeHeaven](https://animeheaven.ru/)
-- 🇬🇧 [Animeflix](https://animeflix.live/)
-- 🇬🇧 I'm Feeling Lucky
-- 🇪🇸 Voy a tener suerte
-- 🇪🇸 [AnimeFlv](https://www.animeflv.net)
-- 🇪🇸 [AnimeID](https://www.animeid.tv/)
-- 🇪🇸 [AnimeFenix](https://animefenix.tv/)
-- 🇪🇸 [jkanime](http://jkanime.net/)
-- 🇪🇸 [MonosChinos](https://monoschinos2.com/)
-- 🇪🇸 [AnimeMovil2](https://animemovil2.com/)
+## Airing schedule
 
-Some options are based on search engine (_[DuckDuckGo](https://duckduckgo.com/) I'm Feeling Ducky_), trying to get a proper streamer, but it doesn't mean it always work. Sometimes it redirects to another anime, a non-related page, or it is in another language.
+[Anime airing times](https://anichart.net/airing) come from [AniList](https://anilist.co/). MyAnime matches series by MyAnimeList ID. For entries without an ID it checks your selected title first, then the main title, English and Japanese titles, and synonyms. Anime details show the next scheduled broadcast or the first episode of an upcoming series, independently of your progress. Times appear in your time zone. Weekly estimates from MyAnimeList are labelled as estimates. Some providers include an estimated publication delay. The actual release can vary by region and subtitle availability.
 
-If selected provider cannot find an episode try to change the provider or choose an alternative title.
+## Providers and search tools
+
+Choose English or Spanish in **Settings** to change the provider menu. You can also choose a different provider or title for each anime.
+
+| Available in | Providers |
+| --- | --- |
+| Both languages | [MyAnimeList](https://myanimelist.net/), [Crunchyroll](https://www.crunchyroll.com/), [Netflix](https://www.netflix.com/), [Prime Video](https://www.primevideo.com/) |
+| Spanish only | [jkanime](https://jkanime.net/), [TioAnime](https://tioanime.com/), [AnimeAV1](https://animeav1.com/), [MonosChinos](https://monoschinos.st/) |
+| English only | [Animegg](https://www.animegg.org/), [Animeflix.app](https://animeflix.app/), [AnimeHeaven](https://animeheaven.me/), [AniZone](https://anizone.to/), [animepahe](https://animepahe.pw/) |
+
+Drag the six dots on the right of a provider to move it. With the menu open, you can also highlight a provider with the arrow keys and press **Alt + ↑** or **Alt + ↓**. MyAnime saves the order in your browser separately for each language. The same order applies to the toolbar, Settings and individual anime menus. Reordering keeps your selected provider.
+
+Both menus also offer [JustWatch](https://www.justwatch.com/), [YouTube](https://www.youtube.com/), [Google](https://www.google.com/) and [DuckDuckGo](https://duckduckgo.com/). DuckDuckGo appears as **I'm feeling ducky** in English and **Voy a tener suerte** in Spanish.
+
+Some links open an episode directly. Others open a series page or search results. Services may require sign-in, a subscription or a browser check.
+
+## Development
+
+See the [setup, testing and deployment guide](src/README.md).
 
 ## Contact
 

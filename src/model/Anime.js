@@ -7,6 +7,7 @@ export class Anime {
    * @param {String} anime.title - main title
    * @param {Object} anime.alternativeTitles - alternative titles
    * @param {String?} anime.alternativeTitles.en - english title
+   * @param {String?} anime.alternativeTitles.ja - Japanese title
    * @param {Array} anime.alternativeTitles.synonyms - alternative titles
    * @param {String} anime.cover - image url
    * @param {String} anime.status - watching, on-hold, plan-to-watch
@@ -18,6 +19,8 @@ export class Anime {
    * @param {String} anime.broadcast.weekday - monday to sunday (JST)
    * @param {String?} anime.broadcast.time - HH:mm (JST)
    * @param {String?} anime.airingStatus - not yet aired, currently airing, finished airing
+   * @param {String?} anime.watchStartDate - personal start date on MyAnimeList
+   * @param {String?} anime.watchFinishDate - personal finish date on MyAnimeList
    * @param {String?} anime.updatedAt - last time this anime was updated in user's list
    * @param {Number} anime.lastWatchedEpisode - user's last watched episode
    */
@@ -33,6 +36,8 @@ export class Anime {
     startDate,
     broadcast,
     airingStatus,
+    watchStartDate,
+    watchFinishDate,
     updatedAt,
     lastWatchedEpisode = 0,
   }) {
@@ -46,13 +51,10 @@ export class Anime {
     this.totalEpisodes = totalEpisodes;
     this.broadcast = broadcast;
     this.airingStatus = airingStatus;
+    this.watchStartDate = watchStartDate;
+    this.watchFinishDate = watchFinishDate;
     this.updatedAt = DateTime.fromISO(updatedAt);
     this.lastWatchedEpisode = lastWatchedEpisode;
-
-    const titleWithoutDashes = this.title.replace('-', '');
-    if (titleWithoutDashes !== title && !this.alternativeTitles.synonyms.includes(titleWithoutDashes)) {
-      this.alternativeTitles.synonyms.push(titleWithoutDashes);
-    }
 
     this.setAiringDate(startDate);
   }
@@ -62,7 +64,10 @@ export class Anime {
     if (this.alternativeTitles.en && this.alternativeTitles.en !== this.title) {
       titles.push(this.alternativeTitles.en);
     }
-    titles.push(...this.alternativeTitles.synonyms);
+    titles.push(...(this.alternativeTitles.synonyms || []));
+    // Keep provider-specific spellings separate from the synonyms supplied by MAL.
+    const titleWithoutDashes = this.title.replace('-', '');
+    if (!titles.includes(titleWithoutDashes)) titles.push(titleWithoutDashes);
     return titles;
   }
 

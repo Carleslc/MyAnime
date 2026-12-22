@@ -1,10 +1,11 @@
+import { markRaw } from 'vue';
 import Backend from '@/api/Backend';
 import { MyAnimeList } from '@/api/MyAnimeList';
 import { defaults } from '@/mixins/configuration';
 
 export function newState() {
-  const backend = new Backend();
-  const defaultAPI = new MyAnimeList();
+  const backend = markRaw(new Backend());
+  const defaultAPI = markRaw(new MyAnimeList());
   return {
     backend,
     authNeeded: false,
@@ -13,9 +14,10 @@ export function newState() {
     language: defaults.language,
     username: defaults.username,
     status: defaults.status,
-    providersByLanguage: defaults.providersByLanguage,
-    providersByAnimeTitle: defaults.providersByAnimeTitle,
-    titlesByAnimeId: defaults.titlesByAnimeId,
+    providerOrder: {},
+    providersByLanguage: { ...defaults.providersByLanguage },
+    providersByAnimeTitle: { ...defaults.providersByAnimeTitle },
+    titlesByAnimeId: { [defaultAPI.name]: {} },
     airingStatusFilter: defaults.airingStatusFilter,
     typeFilter: defaults.typeFilter,
     genreFilter: defaults.genreFilter,
@@ -27,7 +29,9 @@ export function newState() {
       'on-hold': [],
       'plan-to-watch': [],
     },
+    catalogue: null,
     calendar: {},
+    now: Date.now(),
   };
 }
 

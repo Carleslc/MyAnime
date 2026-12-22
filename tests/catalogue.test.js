@@ -1,0 +1,101 @@
+import { expect, it, vi } from 'vitest';
+import { MyAnimeList } from '@/api/MyAnimeList';
+import { listChanges, validProgress } from '@/model/catalogue';
+import actions from '@/store/store/actions';
+import mutations from '@/store/store/mutations';
+
+vi.mock('quasar', () => ({ LocalStorage: { getItem: () => null }, openURL: vi.fn() }));
+vi.mock('@/boot/i18n', () => ({ browserLanguage: 'en', i18n: { locale: { value: 'en' }, t: (key) => key } }));
+
+const today = '2026-12-21';
+const anime = { id: 21, title: 'One Piece', num_episodes: 12 };
+
+it('searches without requiring a list entry and keeps pagination separate from the lists', async () => {
+  const api = new MyAnimeList();
+  api.axios.get = vi.fn().mockResolvedValue({ data: { data: [{ node: anime }], paging: { next: 'more' } } });
+  expect(await api.searchAnime('One Piece', 24)).toEqual({ items: [anime], more: true });
+  expect(api.axios.get).toHaveBeenCalledWith(
+    '/v2/anime',
+    expect.objectContaining({
+      params: expect.objectContaining({
+        q: 'One Piece',
+        offset: 24,
+        limit: 24,
+        fields: expect.stringContaining('my_list_status'),
+      }),
+    }),
+  );
+  expect(api.offsets).toEqual({});
+});
+
+it('reads details including personal status and rejects a different anime', async () => {
+  const api = new MyAnimeList();
+  api.axios.get = vi.fn().mockResolvedValue({ data: anime });
+  expect(await api.animeDetails('21')).toEqual(anime);
+  expect(api.axios.get.mock.calls[0][0]).toBe('/v2/anime/21');
+  expect(api.axios.get.mock.calls[0][1].params.fields).toContain('my_list_status');
+  await expect(api.animeDetails('22')).rejects.toThrow();
+});
+
+it('adds a new series to Watching without marking an episode as watched', () => {
+  expect(listChanges(anime, 'watching', 0, today)).toEqual({ status: 'watching', start_date: today });
+  expect(listChanges(anime, 'plan_to_watch', 0, today)).toEqual({ status: 'plan_to_watch' });
+});
+
+it('preserves personal dates and episode progress when only the status changes', async () => {
+  const api = new MyAnimeList();
+  api.authenticated = vi.fn();
+  api.axios.put = vi.fn().mockResolvedValue({ data: { status: 'watching' } });
+  const current = { status: 'on_hold', num_episodes_watched: 3, start_date: '2025-11-12', finish_date: '2026-01-03' };
+  await api.saveListStatus({ anime: { ...anime, my_list_status: current }, status: 'watching', episodes: 3 });
+  expect(api.axios.put.mock.calls[0].slice(0, 2)).toEqual(['/v2/anime/21/my_list_status', 'status=watching']);
+  expect(listChanges({ ...anime, my_list_status: current }, 'completed', 12, today)).toEqual({
+    status: 'completed',
+    num_watched_episodes: 12,
+  });
+});
+
+it('completes a film with both dates and supports unknown episode totals', () => {
+  expect(listChanges({ ...anime, num_episodes: 1 }, 'completed', 1, today)).toEqual({
+    status: 'completed',
+    num_watched_episodes: 1,
+    start_date: today,
+    finish_date: today,
+  });
+  expect(validProgress('watching', 101, 0)).toBe(true);
+});
+
+it.each([
+  ['invalid', 2],
+  ['on_hold', -1],
+  ['watching', 1.5],
+  ['watching', 12],
+  ['completed', 13],
+  ['completed', 10],
+])('rejects invalid progress for %s with %i episodes', (status, count) => {
+  expect(() => listChanges(anime, status, count, today)).toThrow();
+});
+
+it('only refreshes the current list and search status after a confirmed save', async () => {
+  const api = { saveListStatus: vi.fn().mockResolvedValue({ ok: false }), resetOffsets: vi.fn() };
+  const state = {
+    api,
+    loading: 0,
+    username: 'sample',
+    catalogue: { items: [{ ...anime }] },
+    animes: { watching: [anime] },
+  };
+  const ctx = { state, commit: (key, payload) => mutations[key](state, payload), dispatch: vi.fn() };
+  const changes = { anime, status: 'dropped', episodes: 3 };
+  await actions.saveListStatus(ctx, changes);
+  expect(state.animes.watching).toEqual([anime]);
+  expect(ctx.dispatch).not.toHaveBeenCalled();
+  const update = { status: 'dropped', num_episodes_watched: 3 };
+  api.saveListStatus.mockResolvedValue({ ok: true, data: update });
+  expect(await actions.saveListStatus(ctx, changes)).toEqual(update);
+  expect(state.catalogue.items[0].my_list_status).toEqual(update);
+  expect(state.animes.watching).toEqual([]);
+  expect(api.resetOffsets).toHaveBeenCalledOnce();
+  expect(ctx.dispatch).toHaveBeenCalledWith('fetchAnimes');
+  expect(state.loading).toBe(0);
+});

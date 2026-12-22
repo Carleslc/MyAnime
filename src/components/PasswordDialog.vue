@@ -3,7 +3,7 @@
     <q-card style="min-width: 300px;">
       <q-form @submit="setPassword">
         <q-card-section class="row justify-between items-center">
-          <div v-t="'login'" class="text-h5 text-bold" />
+          <div class="text-h5 text-bold">{{ $t('login') }}</div>
           <a :href="api.homeUrl" target="_blank">
             <q-avatar rounded size="lg">
               <img :src="api.image" />
@@ -35,18 +35,19 @@
         </q-card-section>
 
         <q-card-section class="q-py-none text-grey-6">
-          <span v-t="'notRegisteredYet'" class="q-mr-sm"></span>
+          <span class="q-mr-sm">{{ $t('notRegisteredYet') }}</span>
           <a :href="api.registerUrl" target="_blank" class="link link-underline">{{ $t('registerHere') }}</a>
         </q-card-section>
 
-        <i18n
+        <i18n-t
+          scope="global"
           v-if="api.setPasswordUrl"
-          path="noPassword"
-          tag="q-card-section"
-          class="q-pb-none text-italic text-grey-6"
+          keypath="noPassword"
+          tag="div"
+          class="q-px-md q-pt-md text-italic text-grey-6"
         >
           <a :href="api.setPasswordUrl" target="_blank" class="link link-underline">{{ $t('accountSettings') }}</a>
-        </i18n>
+        </i18n-t>
 
         <q-card-actions align="right" class="text-primary">
           <q-btn v-if="!isLoading" v-close-popup flat color="grey" :label="$t('cancel')" />
@@ -93,18 +94,13 @@ export default {
     ...mapActions('store', ['login', 'searchUser']),
     ...mapMutations('store', ['setAuthNeeded']),
     isBlank,
-    setPassword() {
+    async setPassword() {
       const username = trim(this.username);
-      this.login({
-        username,
-        password: this.password,
-      })
-        .then(() => {
-          this.searchUser(username);
-        })
-        .finally(() => {
-          this.setAuthNeeded(false);
-        });
+      const success = await this.login({ username, password: this.password });
+      this.password = '';
+      if (!success) return;
+      this.setAuthNeeded(false);
+      await this.searchUser(username);
     },
   },
 };

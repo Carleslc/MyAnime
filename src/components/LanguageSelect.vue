@@ -1,22 +1,20 @@
 <template>
   <q-select
     ref="languageSelect"
-    :value="language"
+    :model-value="language"
     dark
     dense
     standout
     options-selected-class="filter-options"
     :options-dark="false"
     :options="languages"
-    @input="selectLanguage($event)"
-    @popup-show="focus()"
-    @popup-hide="focus(false)"
+    @update:model-value="selectLanguage($event)"
   >
     <template v-slot:prepend>
       <q-icon name="language" />
     </template>
     <template v-slot:option="scope">
-      <q-item v-ripple v-bind="scope.itemProps" v-on="scope.itemEvents">
+      <q-item v-ripple v-bind="scope.itemProps">
         <q-item-section avatar>
           {{ scope.opt.icon }}
         </q-item-section>
@@ -33,7 +31,7 @@ import { getLanguageIcon } from '@/boot/i18n';
 
 export default {
   props: {
-    value: {
+    modelValue: {
       type: String,
       default: 'en',
     },
@@ -48,7 +46,7 @@ export default {
     };
   },
   created() {
-    this.language = this.languages.find((language) => language.value === this.value) || this.languages[0];
+    this.language = this.languages.find((language) => language.value === this.modelValue) || this.languages[0];
     this.sortLanguageOptions();
   },
   methods: {
@@ -65,11 +63,8 @@ export default {
     },
     selectLanguage(language) {
       this.language = language;
-      this.$emit('input', language.value);
+      this.$emit('update:modelValue', language.value);
       this.sortLanguageOptions();
-    },
-    focus(focus = true) {
-      this.$refs.languageSelect.focused = focus;
     },
   },
 };

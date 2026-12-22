@@ -1,0 +1,44 @@
+import { DateTime } from 'luxon';
+
+export const statusIcons = {
+  watching: 'visibility',
+  on_hold: 'pause',
+  plan_to_watch: 'watch_later',
+  dropped: 'cancel',
+  completed: 'library_add_check',
+};
+export const listStatuses = Object.keys(statusIcons);
+
+export function formatDate(value, language) {
+  const date = DateTime.fromISO(value).setLocale(language);
+  return value.length === 10 && date.isValid ? date.toLocaleString(DateTime.DATE_MED) : value;
+}
+
+export function statusKey(status) {
+  return { on_hold: 'onHold', plan_to_watch: 'planToWatch' }[status] || status;
+}
+
+export function formatType(type, translate) {
+  if (type === 'tv_special') return translate('special') + ' TV';
+  if (['movie', 'special', 'music'].includes(type)) return translate(type);
+  return type?.replaceAll('_', ' ').toUpperCase();
+}
+
+export function validProgress(status, episodes, total) {
+  if (!listStatuses.includes(status) || !Number.isInteger(episodes) || episodes < 0) return false;
+  if (!total) return true;
+  if (status === 'completed') return episodes === total;
+  return episodes < total;
+}
+
+export function listChanges(anime, status, episodes, today) {
+  if (!validProgress(status, episodes, anime.num_episodes)) throw new Error('Invalid list status or episode count');
+  const current = anime.my_list_status;
+  const changes = { status };
+  if (episodes !== (current?.num_episodes_watched ?? 0)) changes.num_watched_episodes = episodes;
+  const starting = status === 'watching' && current?.status !== status;
+  const singleEpisode = status === 'completed' && anime.num_episodes === 1 && !current?.num_episodes_watched;
+  if ((starting || singleEpisode) && !current?.start_date) changes.start_date = today;
+  if (status === 'completed' && current?.status !== status && !current?.finish_date) changes.finish_date = today;
+  return changes;
+}

@@ -1,6 +1,6 @@
 import { getField } from 'vuex-map-fields';
 import { isBlank } from '@/utils/strings';
-import { providers } from '@/mixins/configuration';
+import { providersFor } from '@/model/providers';
 
 export default {
   getField,
@@ -19,10 +19,8 @@ export default {
   providerByAnimeTitle({ providersByAnimeTitle }, getters) {
     return (title) => providersByAnimeTitle[title] || getters.provider;
   },
-  providers({ language }) {
-    return Object.freeze(
-      providers.filter((provider) => !provider.value.languages || provider.value.languages.includes(language))
-    );
+  providers({ language, providerOrder }) {
+    return providersFor(language, providerOrder[language]);
   },
   provider({ providersByLanguage, language }) {
     return providersByLanguage[language];

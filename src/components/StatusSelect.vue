@@ -11,8 +11,6 @@
     :options-dark="false"
     :options="options"
     popup-content-class="filter-options"
-    @popup-show="focus()"
-    @popup-hide="focus(false)"
   >
     <template v-slot:prepend>
       <q-icon v-if="icon" :name="icon" />
@@ -79,9 +77,6 @@ export default {
         return option.label;
       }
       return option;
-    },
-    focus(focus = true) {
-      this.$refs.statusSelect.focused = focus;
     },
   },
 };

@@ -1,53 +1,45 @@
-# MyAnime (my-anime)
+# Developing MyAnime
 
-Watch your favourite animes synchronized with your usual provider.
+Use Node 24, Yarn Classic for the Vue 3 / Quasar 2 frontend and npm for the Express API. Run these commands from the repository root.
 
-## Install the dependencies
-
-```bash
-yarn
+```sh
+nvm use
+yarn install --frozen-lockfile
+npm ci --prefix backend
+npm --prefix backend start
 ```
 
-## Start the app in development mode (hot-code reloading, error reporting, etc.)
+In a second terminal, run `yarn dev`. Open **http://localhost:8080/**. The MyAnimeList proxy checks the exact origin and rejects `127.0.0.1` or a different port with HTTP 403. Stop the dev server before running `yarn preview`, which uses the same port for this reason.
 
-### `nvm use` (Node v16.19)
+Vite proxies `/calendar` to http://127.0.0.1:3000 during development. You can instead set `VITE_API_URL` to an existing backend before starting Vite or building. The production default is https://anime.carleslc.me.
 
-```bash
-quasar dev
+## Verification and release
+
+```sh
+yarn lint
+yarn test
+yarn build
+yarn preview
 ```
 
-### Node >= v17
+Tests use fixtures and do not write to MyAnimeList. The production build replaces the tracked `dist/spa` bundle, including the legacy site under `old/`. Publish that directory to the static host. Deploy the backend separately before the frontend.
 
-Set before `quasar dev`:
+## Calendar API
 
-```bash
-export NODE_OPTIONS=--openssl-legacy-provider
+Run `npm start` in `backend/` or use `docker compose up` there to include Redis. The server reads `HOST` and `PORT` (default 3000). Set `REDIS_HOST` to enable shared caching, optionally with `REDIS_PORT` and `REDIS_KEY`. Without Redis the service keeps the calendar in memory.
+
+`GET /calendar` returns JSON with one entry per MyAnimeList ID and episode. When AniList has no MyAnimeList link, the entry has `malId: null` and is grouped by title and episode. MyAnime matches the ID first. For unlinked entries only, it checks exact titles in order of preference, starting with the user's per-series selection, then the main title, English title, Japanese title and synonyms from MyAnimeList.
+
+```json
+{
+  "airingAnimes": [
+    { "malId": 21, "title": "One Piece", "episode": 835, "date": "2018-05-06T00:30:00.000Z" }
+  ]
+}
 ```
 
-## Lint the files
+The API requests a rolling window from AniList covering the last 24 hours and the next eight days. It refreshes on demand after one hour, shares simultaneous requests and can serve the previous result for up to 24 hours during an outage. With no usable result it returns HTTP 503. The app can still use the Japanese broadcast schedule from MyAnimeList for estimates.
 
-```bash
-yarn run lint
-```
+## Providers
 
-## Build the app for production
-
-```bash
-quasar build
-```
-
-## Serve production app
-
-```bash
-quasar serve -o --history dist/spa
-```
-
-## Upgrade Quasar
-
-```bash
-quasar upgrade -i
-```
-
-### Customize the configuration
-
-See [Configuring quasar.conf.js](https://quasar.dev/quasar-cli/quasar-conf-js).
+Edit `src/model/providers/index.js` and place provider icons in `public/icons/`. The selector and About dialog use the same registry. Labels are persisted in local preferences. A removed provider falls back to MyAnimeList for the language default and to the user's current default for per-series overrides.

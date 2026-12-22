@@ -1,5 +1,5 @@
-import Vue from 'vue';
 import { updateField } from 'vuex-map-fields';
+import { providersFor } from '@/model/providers';
 import { newState } from './state';
 
 function sorted({ status, animes }) {
@@ -28,6 +28,13 @@ export default {
   addAnimes(state, payload) {
     state.animes[payload.status].push(...sorted(payload));
   },
+  setCatalogue(state, results) {
+    state.catalogue = results;
+  },
+  updateCatalogue(state, { id, update }) {
+    const item = state.catalogue?.items.find((entry) => entry.id === id);
+    if (item) item.my_list_status = update;
+  },
   resetAnimes(state) {
     state.api.resetOffsets();
     state.fetched = false;
@@ -52,38 +59,50 @@ export default {
   setUserFetched(state, userFetched) {
     state.userFetched = userFetched;
   },
-  nextEpisode(_state, anime) {
-    anime.lastWatchedEpisode = anime.nextEpisode;
-  },
-  setAnimeWatching(state, anime) {
-    if (anime.status !== 'watching') {
-      // Remove from old list
-      const animeList = state.animes[anime.status];
-      animeList.splice(animeList.indexOf(anime), 1);
-      // Update status
-      anime.status = 'watching';
-      // Add to watching list (if not fetched it will be added later)
-      if (state.api.isFetched(state.username, anime.status)) {
-        state.animes.watching.unshift(anime);
-      }
+  applyEpisodeUpdate(state, { anime, update }) {
+    const status = update.status.replace(/_/g, '-');
+    anime.lastWatchedEpisode = update.num_episodes_watched;
+    anime.watchStartDate = update.start_date || anime.watchStartDate;
+    anime.watchFinishDate = update.finish_date || anime.watchFinishDate;
+    if (status === anime.status) return;
+
+    const previous = state.animes[anime.status];
+    const index = previous.indexOf(anime);
+    if (index >= 0) previous.splice(index, 1);
+    anime.status = status;
+    if (status === 'watching' && state.api.isFetched(state.username, status)) {
+      // The list may have been refreshed while the update was in flight.
+      const current = state.animes.watching.findIndex((item) => item.id === anime.id);
+      if (current >= 0) state.animes.watching.splice(current, 1);
+      state.animes.watching.unshift(anime);
     }
+  },
+  moveProvider({ language, providerOrder }, { from, to }) {
+    const labels = providersFor(language, providerOrder[language]).map(({ label }) => label);
+    if (from === to || !labels[from] || !labels[to]) return;
+    const [label] = labels.splice(from, 1);
+    labels.splice(to, 0, label);
+    providerOrder[language] = labels;
   },
   setProvider(state, provider) {
     state.providersByLanguage[state.language] = provider;
   },
   setProviderByTitle(state, { title, provider }) {
     if (provider === state.providersByLanguage[state.language]) {
-      Vue.delete(state.providersByAnimeTitle, title);
+      delete state.providersByAnimeTitle[title];
     } else {
-      Vue.set(state.providersByAnimeTitle, title, provider);
+      state.providersByAnimeTitle[title] = provider;
     }
   },
   setAlternativeTitle(state, { anime, title }) {
     if (title === anime.title) {
-      Vue.delete(state.titlesByAnimeId[state.api.name], anime.id);
+      delete state.titlesByAnimeId[state.api.name][anime.id];
     } else {
-      Vue.set(state.titlesByAnimeId[state.api.name], anime.id, title);
+      state.titlesByAnimeId[state.api.name][anime.id] = title;
     }
+  },
+  tick(state) {
+    state.now = Date.now();
   },
   setCalendar(state, calendar) {
     state.calendar = calendar;

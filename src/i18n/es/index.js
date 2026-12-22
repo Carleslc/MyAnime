@@ -5,7 +5,11 @@ export default {
   episode: 'Episodio',
   complete: 'Completar',
   nextEpisode: 'Siguiente episodio',
+  searchUser: 'Buscar usuario',
+  searchPlaceholder: 'Usuario',
   settings: 'Ajustes',
+  watchStartDate: 'Empezaste a verlo el {date}',
+  watchFinishDate: 'Terminaste de verlo el {date}',
   animeCalendar: 'Calendario Anime',
   animeCalendarDescription: 'Animes de esta semana',
   selectLanguage: 'Seleccionar idioma',
@@ -15,7 +19,45 @@ export default {
   animeStatusFilter: 'Filtrar por estado',
   alreadyAired: 'Disponible',
   notYetAired: 'No disponible',
+  catalogue: {
+    search: 'Buscar',
+    placeholder: 'Título del anime',
+    hint: 'Escribe al menos 3 caracteres para buscar en MyAnimeList.',
+    details: 'Ver ficha de {title}',
+    viewDetails: 'Ver ficha',
+    episodes: '{n} ep.',
+    empty: 'No hay resultados. Prueba con otro título.',
+    upcoming: 'Próxima emisión',
+    premiere: 'Estreno del episodio 1',
+    scheduled: 'Episodio {n}',
+    estimate: 'Horario estimado',
+    unconfirmed: 'Fecha por confirmar',
+    localTime: 'Hora local',
+    failed: 'No se han podido cargar los datos de MyAnimeList.',
+    retry: 'Reintentar',
+    back: 'Volver',
+    format: 'Formato',
+    dates: 'Emisión',
+    studios: 'Estudio',
+    currently_airing: 'En emisión',
+    not_yet_aired: 'Próximamente',
+    finished_airing: 'Emisión finalizada',
+    myList: 'Mi lista',
+    status: 'Estado en mi lista',
+    unlisted: 'Este anime aún no está en tu lista. Elige un estado para añadirlo.',
+    watched: 'Episodios vistos',
+    increase: 'Aumentar episodios vistos',
+    decrease: 'Reducir episodios vistos',
+    signIn: 'Iniciar sesión para añadirlo',
+    saving: 'Guardando en MyAnimeList',
+    saved: '{title} se ha guardado en MyAnimeList.',
+    invalid: 'Revisa el número de episodios. Si los has visto todos, elige Completado.',
+    play: 'Ver episodio {n}',
+    synopsis: 'Sinopsis',
+  },
   status: {
+    completed: 'Completado',
+    dropped: 'Abandonado',
     watching: 'Siguiendo',
     onHold: 'En espera',
     planToWatch: 'En un futuro'
@@ -47,6 +89,7 @@ export default {
     parody: 'Parodia',
     police: 'Policíaco',
     psychological: 'Psicológico',
+    reincarnation: 'Reencarnación',
     romance: 'Romance',
     samurai: 'Samurai',
     school: 'Escolar',
@@ -72,18 +115,20 @@ export default {
   special: 'Especial',
   music: 'Música',
   resetSettings: 'Restablecer ajustes',
-  resetSettingsDescription: 'Borrar datos de usuario y filtros',
+  resetSettingsDescription: 'Borrar los datos locales de MyAnime',
+  resetSettingsTitle: '¿Restablecer ajustes?',
+  resetSettingsMessage: 'Se cerrará tu sesión de MyAnime y se borrarán de este navegador tu nombre de usuario, tus filtros y tus preferencias. Tus listas y tu progreso en MyAnimeList se conservarán.',
+  resetSettingsConfirm: 'Restablecer',
   aboutApp: 'Sobre esta aplicación',
   donate: `
   Esta aplicación es completamente gratuita y sin anuncios.
   Si te gusta la aplicación, puedes apoyarme por el precio de un café.
   ¡Muchas gracias!
   `,
+  dragProvider: "Arrastra para ordenar o usa Alt + ↑ o ↓ con el menú abierto.",
   providerSelect: `
-    Selecciona qué proveedor debe abrirse por defecto cuando hagas click en un episodio.
-    Algunas opciones están basada en buscadores, intentando obtener un proveedor correcto, pero no siempre funciona.
-    Si el proveedor seleccionado no puede encontrar un episodio prueba con otro proveedor o selecciona un título alternativo.
-    Puedes sobreescribir el proveedor por defecto en los ajustes de cada anime.
+    Elige el proveedor que se abrirá al pulsar un episodio. Puedes elegir otro para cada anime desde sus ajustes.
+    Si no encuentras el episodio, prueba con un título alternativo u otro proveedor.
   `,
   login: 'Iniciar sesión',
   loginDescription: 'Por favor, inicia sesión en tu cuenta de {api} para ver tu lista de animes y actualizar los episodios directamente desde esta app.',
@@ -93,8 +138,11 @@ export default {
   accountSettings: 'ajustes de cuenta',
   updated: '{title} actualizado al episodio {episode}',
   completed: "¡Genial! ¡Has completado {title}!",
-  statusChanged: 'El estado de {title} se ha cambiado a <strong>{status}</strong>',
+  statusChanged: 'El estado de {title} se ha cambiado a {status}',
   invalidGrant: 'Nombre de usuario o contraseña incorrectos',
+  malLocalOrigin: 'El proxy de MyAnimeList ha rechazado esta dirección. Abre MyAnime en http://localhost:8080/ para iniciar sesión.',
+  malBlockedOrigin: 'El proxy de MyAnimeList no permite el acceso desde esta dirección.',
+  malUnavailable: 'No se ha podido conectar con MyAnimeList. Inténtalo de nuevo más tarde.',
   tooManyFailedLoginAttempts: 'Demasiados intentos fallidos. Prueba a iniciar sesión de nuevo en unas horas.',
   required: {
     username: 'Introduce tu nombre de usuario',
@@ -107,41 +155,34 @@ export default {
   notFound: 'Lo sentimos, no hay nada aquí...',
   error: 'Vaya... ha ocurrido un error inesperado 😣',
   about: {
-    description: 'Disfruta de tus animes favoritos con tu proveedor habitual, sincronizado con {api}.',
-    why: {
-      header: '¿Por qué usarme?',
-      content: `
-        Se trata de un acceso directo a los animes de {api} que estás siguiendo con tus páginas web favoritas.
-        Evita buscar los episodios por internet o los proveedores de anime, simplemente siéntate y disfruta de tu siguiente episodio, esperándote a solo un click.
-        Desde aquí puedes probar diferentes proveedores de anime y actualizar tus episodios en {api} con un solo click.
-        También te ahorrarás algunos anuncios de las páginas principales de los proveedores donde ves anime porque accederás directamente a la página del anime o del episodio seleccionado.
-      `
-    },
+    description: 'Sigue tus series favoritas y sincroniza tu progreso con {api}.',
     how: {
-      header: 'Cómo usarme',
-      enterYourUsername: 'Introduce tu nombre de usuario de {api} ({profileUrl}), selecciona tu proveedor favorito y elige uno de tus animes para ver, luego simplemente disfruta de tu episodio.',
-      updateEpisode: `
-        Haz click en '@:nextEpisode' en la esquina superior derecha de un episodio para marcarlo como visto en tu perfil de {api}.
-        Cuando actualices tus episodios vistos en {api} el siguiente episodio se mostrará, esperándote a que lo veas.
-      `,
+      header: 'Cómo empezar',
+      enterYourUsername: 'Introduce tu nombre de usuario de {api} en {field} para cargar tus listas de seguimiento.{lineBreak}Elige una portada para ver el episodio que te toca.',
     },
     features: {
       header: 'Características',
-      list: `
-        Imágenes de portada y enlaces a los animes en los que estás interesado.
-        Fácil acceso a tus episodios pendientes de tus listas de {api} (@:status.watching, @:status.onHold y @:status.planToWatch), con varias páginas web donde poder verlos.
-        Filtra episodios por estado (@:alreadyAired, @:notYetAired), tipo (TV, @:movie, OVA, @:special, ONA, @:music) y género.
-        Algunos animes tienen varios títulos, escoge entre el original o un título alternativo en los ajustes del anime.
-        Actualiza tus episodios vistos en tu perfil de {api} directamente desde esta página.
-      `,
-      note: 'Las preferencias se guardan en tu navegador, así que solo tendrás que cambiarlas cuando lo necesites.'
+      search: '¿Qué te apetece ver? Busca por título en {api} y empieza una serie aunque aún no esté en tus listas.',
+      detailsTitle: 'Ficha del anime',
+      details: 'Abre un resultado o pulsa el icono de información de una portada. En «Mi lista» puedes añadir la serie. Los cambios de estado y episodios se guardan automáticamente.',
+      watch: 'Elige dónde ver los episodios. El logo del botón de reproducción indica qué proveedor se abrirá.',
+      schedule: 'Consulta las emisiones de la semana o abre la ficha de una serie para ver cuándo se estrena el próximo episodio.',
+      next: 'Pulsa el botón de la esquina superior derecha de la portada para marcar el episodio como visto en {api} y pasar al siguiente.',
+      finish: 'En el último episodio, el botón cambia a verde. Púlsalo para marcar la serie como completada.',
+      filtersTitle: 'Filtrar tus listas',
+      filters: 'En Ajustes puedes filtrar por disponibilidad, formato y género para decidir qué ver.',
+      settingsTitle: 'Ajustes del anime',
+      settings: 'Pulsa el engranaje de la portada para elegir otro título o cambiar el proveedor solo para esa serie.',
+      note: 'MyAnime guarda las fechas de inicio y fin en {api} sin sobrescribir las que ya tengas. Tus preferencias se guardan en este navegador.',
     },
     providers: {
-      header: 'Proveedores soportados',
-      note: `
-        Algunas opciones se basan en motores de búsqueda, intentando obtener un proveedor adecuado, pero eso no signfica que funcione siempre. Algunas veces te puede redirigir a otro anime, a una página que no tiene nada que ver o simplemente a un episodio en otro idioma.
-        Si el proveedor seleccionado no puede encontrar un episodio prueba a cambiar de proveedor o selecciona un título alternativo.
-      `
+      header: 'Proveedores y buscadores',
+      intro: 'El idioma de MyAnime determina qué opciones aparecen en el selector. Puedes cambiarlo en {settings}.',
+      order: 'Arrastra los seis puntos {handle} a la derecha de cada proveedor para cambiar su posición. Con el menú abierto, también puedes resaltarlo con las flechas y usar Alt + ↑ o Alt + ↓. El orden se guarda en este navegador para cada idioma y se aplica a todos los animes sin cambiar el proveedor elegido.',
+      shared: 'En ambos idiomas',
+      es: 'Solo en español',
+      en: 'Solo en inglés',
+      note: 'Algunos enlaces abren el episodio y otros llevan a la ficha de la serie o a una búsqueda. «Voy a tener suerte» usa DuckDuckGo. Si no encuentras el episodio, prueba otro título o proveedor en los ajustes del anime.',
     },
     contact: {
       header: 'Contacto',

@@ -8,8 +8,6 @@
     options-selected-class="filter-options"
     :options-dark="false"
     :options="titles"
-    @popup-show="focus()"
-    @popup-hide="focus(false)"
   >
     <template v-slot:prepend>
       <q-icon name="list_alt" />
@@ -26,11 +24,6 @@ export default {
     titles: {
       type: Array,
       required: true,
-    },
-  },
-  methods: {
-    focus(focus = true) {
-      this.$refs.titleSelect.focused = focus;
     },
   },
 };

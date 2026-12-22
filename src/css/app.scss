@@ -1,10 +1,16 @@
 $header-height: 136px;
+$button-height: 41px;
 
 body {
   * {
     font-size: 1rem;
   }
   background-color: $primary;
+}
+
+// Quasar 2 wraps Material glyphs in a span. Keep the size set by QIcon.
+.material-icons > span {
+  font-size: inherit;
 }
 
 .q-page,
@@ -15,6 +21,10 @@ body {
 .q-footer {
   width: fit-content;
   left: auto;
+
+  .github-link .q-icon > svg {
+    transform: scale(0.94);
+  }
 }
 
 .q-header {
@@ -40,13 +50,58 @@ body {
   color: white;
 }
 
+.user-search .q-btn,
+.q-footer .q-btn,
+.q-card__actions .q-btn {
+  min-height: $button-height;
+}
+
+#settings {
+  min-height: $button-height + 8px;
+  min-width: 44px;
+}
+
+.q-btn--round.q-btn--dense {
+  min-height: 2.4rem;
+  min-width: 2.4rem;
+}
+
 $breakpoint-xxs-max: 349px;
 
-@media (max-width: $breakpoint-xxs-max) {
-  #settings {
-    min-width: 30px;
+@media (max-width: 540px) {
+  .q-header .q-tab {
+    padding-inline: 3px;
+  }
+  .q-header .catalogue-tab {
+    min-width: 40px;
+  }
+  .q-header .q-tab__icon + .q-tab__label {
+    font-size: 0.75rem;
+    padding-left: 3px;
+  }
+}
+
+@media (max-width: 400px) {
+  .q-header .q-toolbar {
+    padding-inline: 8px;
   }
 
+  .q-toolbar .gt-xxs {
+    margin-right: 8px;
+  }
+
+  #settings {
+    margin-left: 0;
+  }
+}
+
+@media (min-width: 289px) and (max-width: 365px) {
+  .q-header .q-tab:not(.catalogue-tab) .q-tab__icon {
+    display: none;
+  }
+}
+
+@media (max-width: $breakpoint-xxs-max) {
   .gt-xxs {
     display: none;
   }
@@ -112,6 +167,11 @@ $breakpoint-xxs-max: 349px;
 }
 
 .q-select {
+  .q-field__after .q-btn {
+    min-width: 33px;
+    min-height: 33px;
+  }
+
   .q-field__before,
   .q-field__prepend {
     padding-right: 12px;
@@ -146,8 +206,13 @@ $breakpoint-xxs-max: 349px;
   }
 }
 
-.gt-xsm {
-  @media (max-width: 750px) {
+@media (max-width: 750px) {
+  // The full toolbar needs room for the provider tooltip below the button.
+  .q-header .q-toolbar {
+    overflow: auto;
+  }
+
+  .gt-xsm {
     display: none;
   }
 }
@@ -185,42 +250,43 @@ a.link {
   cursor: pointer;
 }
 
+// Keep the last row clear of the fixed footer.
+.q-page > .anime-container {
+  padding-bottom: $button-height;
+}
+
 .anime-container {
+  --columns: 8;
+  --gap: 10px;
+  --column-width: calc((100% + var(--gap)) / var(--columns) - var(--gap));
   display: grid;
-  grid-gap: 10px;
-  // 100% = 2 * margin + cols * width + (cols - 1) * gap
-  // if margin = 0 then 100% = cols * width + (cols - 1) * gap -> width = (100% - (cols - 1) * gap) / cols
-  $col-width: calc((100% - (8 - 1) * 10px) / 8);
-  grid-template-columns: repeat(auto-fill, $col-width);
-  justify-content: space-between;
+  gap: var(--gap);
+  // Keep the original column counts unless the available width (after
+  // padding and scrollbar) would make a card narrower than 128px.
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(128px, var(--column-width))), 1fr));
 
   @media (min-width: $breakpoint-xl-min * 1.2) {
-    $col-width: calc((100% - (12 - 1) * 10px) / 12);
-    grid-template-columns: repeat(auto-fill, $col-width);
+    --columns: 12;
   }
 
   @media (max-width: $breakpoint-md-max) {
-    $col-width: calc((100% - (6 - 1) * 10px) / 6);
-    grid-template-columns: repeat(auto-fill, $col-width);
+    --columns: 6;
   }
 
   @media (max-width: $breakpoint-sm-max) {
-    $col-width: calc((100% - (4 - 1) * 10px) / 4);
-    grid-template-columns: repeat(auto-fill, $col-width);
+    --columns: 4;
   }
 
   @media (max-width: $breakpoint-xs-max) {
-    $col-width: calc((100% - (2 - 1) * 10px) / 2);
-    grid-template-columns: repeat(auto-fill, $col-width);
+    --columns: 2;
   }
 
   @media (max-width: 288px) {
-    $col-width: 100%;
-    grid-template-columns: repeat(auto-fill, $col-width);
+    --columns: 1;
   }
 
   .anime-episode.q-card {
-    min-width: 128px;
+    min-width: 0;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: none;
@@ -231,6 +297,7 @@ a.link {
       vertical-align: middle;
       text-align: center;
       color: white;
+      overflow-wrap: anywhere;
       text-shadow: 0 1px 0 #000;
       line-height: 1.2em;
       font-family: Roboto, Helvetica, Arial, sans-serif;
@@ -285,28 +352,15 @@ a.link {
   left: 0;
 }
 
-.on-hover {
-  .hoverable {
-    opacity: 0;
-    -webkit-transition: opacity 200ms ease-in-out;
-    -moz-transition: opacity 200ms ease-in-out;
-    -o-transition: opacity 200ms ease-in-out;
-    -ms-transition: opacity 200ms ease-in-out;
-    transition: opacity 200ms ease-in-out;
-  }
-}
-
-.on-hover {
-  &:hover,
-  &:focus,
-  &:focus-within {
+@media (hover: hover) and (pointer: fine) {
+  .on-hover {
     .hoverable {
-      opacity: 1;
-      -webkit-transition: opacity 200ms ease-in-out;
-      -moz-transition: opacity 200ms ease-in-out;
-      -o-transition: opacity 200ms ease-in-out;
-      -ms-transition: opacity 200ms ease-in-out;
+      opacity: 0;
       transition: opacity 200ms ease-in-out;
+    }
+
+    &:is(:hover, :focus-within) .hoverable {
+      opacity: 1;
     }
   }
 }

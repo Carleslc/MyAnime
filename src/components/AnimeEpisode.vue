@@ -6,16 +6,9 @@
     :class="{ small: isSmallElement, 'on-hover': $q.platform.is.desktop }"
   >
     <q-resize-observer debounce="200" @resize="handleResize" />
-    <dynamic-button :href="episodeUrl" :open="open" :aria-label="aria" class="column justify-between full-height">
-      <q-img
-        :src="anime.cover"
-        basic
-        spinner-color="primary"
-        class="full-height"
-        @load="$emit('loaded', anime.id)"
-        @error="$emit('loaded', anime.id)"
-      />
-      <div class="absolute-full hoverable overlay column justify-center">
+    <dynamic-button :href="episodeUrl" :open="open" :aria="aria" class="episode-cover full-height">
+      <q-img :src="anime.cover" :alt="title" :ratio="0.7" spinner-color="primary" class="full-height" />
+      <div class="relative-position hoverable overlay column no-wrap justify-center">
         <q-btn
           ref="fabSettings"
           fab-mini
@@ -28,12 +21,12 @@
           @click.prevent.stop="preventFocus('fabSettings')"
         >
           <q-tooltip
-            transition-show="jump-right"
-            transition-hide="jump-left"
+            transition-show="fade"
+            transition-hide="fade"
             anchor="center right"
             self="center left"
             :offset="[10, 10]"
-            :content-class="['text-primary', 'bg-white']"
+            :class="['text-primary', 'bg-white']"
           >
             {{ $t('settings') }}
           </q-tooltip>
@@ -56,16 +49,16 @@
         >
           <q-badge v-if="!anime.isLastEpisode" color="secondary" floating>{{ anime.nextEpisode }}</q-badge>
           <q-tooltip
-            transition-show="jump-down"
-            transition-hide="jump-up"
+            transition-show="fade"
+            transition-hide="fade"
             anchor="bottom left"
             self="top middle"
             :offset="[10, 8]"
-            :content-class="[anime.isLastEpisode ? 'text-positive' : 'text-secondary', 'bg-white']"
+            :class="[anime.isLastEpisode ? 'text-positive' : 'text-secondary', 'bg-white']"
             >{{ nextLabel }}
           </q-tooltip>
         </q-btn>
-        <h1 class="col-auto full-width q-px-xs q-mt-auto q-pt-xl">{{ title }}</h1>
+        <h1 class="col-auto full-width q-px-xs q-mt-auto">{{ title }}</h1>
         <div :class="`column full-width q-pa-${isSmallElement ? 'xs' : 'sm'} q-mt-auto`">
           <div
             v-if="formattedAiringDate"
@@ -94,11 +87,34 @@
         </div>
       </div>
     </dynamic-button>
+    <q-btn
+      round
+      dense
+      unelevated
+      icon="info_outline"
+      class="episode-info hoverable"
+      color="white"
+      text-color="primary"
+      :aria-label="$t('catalogue.details', { title })"
+      :to="{ name: 'anime', params: { id: anime.id } }"
+    >
+      <q-tooltip
+        transition-show="fade"
+        transition-hide="fade"
+        anchor="center right"
+        self="center left"
+        :offset="[10, 10]"
+        class="text-primary bg-white"
+      >
+        {{ $t('catalogue.viewDetails') }}
+      </q-tooltip>
+    </q-btn>
   </q-card>
 </template>
 
 <script>
 import { DateTime } from 'luxon';
+import { findAiring } from '@/model/airing';
 import { mapGetters, mapState, mapActions } from 'vuex';
 import { notifyError } from 'src/utils/errors';
 
@@ -117,12 +133,7 @@ export default {
   },
   computed: {
     ...mapGetters('store', ['providerByAnimeTitle', 'titleByAnimeId']),
-    ...mapState('store', ['typeFilter', 'airingStatusFilter', 'genreFilter']),
-    ...mapState('store', {
-      calendarEntry(state) {
-        return state.calendar[this.anime.title];
-      },
-    }),
+    ...mapState('store', ['typeFilter', 'airingStatusFilter', 'genreFilter', 'calendar', 'now', 'language']),
     provider() {
       return this.providerByAnimeTitle(this.title).value;
     },
@@ -144,117 +155,30 @@ export default {
         (this.genreFilter.length === 0 || this.genreFilter.every((genre) => this.anime.genres.includes(genre)))
       );
     },
-    broadcast() {
-      if (this.anime.broadcast && this.anime.broadcast.weekday) {
-        const broadcast = DateTime.fromFormat(
-          `${this.anime.broadcast.weekday} ${this.anime.broadcast.time || '23:59'}`,
-          'EEEE HH:mm',
-          { zone: 'Asia/Tokyo' }
-        ).toLocal();
-        if (this.anime.airingDate) {
-          const estimation = this.anime.airingDate.startOf('week').plus({
-            weeks: this.anime.nextEpisode - 1,
-            days: broadcast.weekday - 1,
-            hours: broadcast.hour + this.provider.offset,
-            minutes: broadcast.minute,
-          });
-          return {
-            date: estimation,
-            precision: this.anime.airingDatePrecision,
-          };
-        }
-        return {
-          date: broadcast,
-          precision: 'day',
-        };
-      }
-      return null;
-    },
-    nextCalendarAiringEpisode() {
-      if (this.calendarEntry) {
-        const calendarEpisodesDates = Object.entries(this.calendarEntry).map(
-          ([episode, date]) => [parseInt(episode, 10), DateTime.fromISO(date)]
-        );
-        // Episode with minimum date
-        const nextAiringEpisode = calendarEpisodesDates.reduce(
-          (acc, current) => (current[1] < acc[1] ? current : acc) // acc is the [episode, date] with minimum date
-        )[0];
-        if (!this.anime.totalEpisodes || nextAiringEpisode <= this.anime.totalEpisodes) {
-          return nextAiringEpisode;
-        }
-        // nextAiringEpisode > totalEpisodes means that calendar episode is not relative (probably this anime is a sequel)
-      }
-      return null;
-    },
-    nextEpisodeCalendarAiringDate() {
-      if (this.calendarEntry) {
-        let calendarDate = this.calendarEntry[this.anime.nextEpisode];
-        const offset = { hours: this.provider.offset };
-        if (
-          !calendarDate &&
-          this.nextCalendarAiringEpisode &&
-          this.anime.nextEpisode > this.nextCalendarAiringEpisode
-        ) {
-          // next episode is after the next in calendar (calendar may include past dates, e.g. in the same day some hours ago)
-          calendarDate = this.calendarEntry[this.nextCalendarAiringEpisode];
-          offset.weeks = this.anime.nextEpisode - this.nextCalendarAiringEpisode; // better estimation than broadcast
-        }
-        if (calendarDate) {
-          return {
-            date: DateTime.fromISO(calendarDate).toLocal().plus(offset),
-            precision: 'day',
-          };
-        }
-      }
-      return null;
-    },
     nextEpisodeAiringDate() {
-      if (this.anime.airingStatus !== 'finished airing') {
-        if (this.nextEpisodeCalendarAiringDate) {
-          return this.nextEpisodeCalendarAiringDate;
-        }
-        if (this.broadcast) {
-          return this.broadcast;
-        }
-        if (this.anime.airingStatus === 'not yet aired' && this.anime.airingDate && this.anime.nextEpisode === 1) {
-          return {
-            date: this.anime.airingDate.plus(0), // make a copy to avoid mutations outside vuex (https://github.com/moment/luxon/issues/323)
-            precision: this.anime.airingDatePrecision,
-          };
-        }
-      }
-      return null;
+      return findAiring(this.anime, this.calendar, this.provider.offset, this.title);
     },
     nextEpisodeIsAired() {
+      const airing = this.nextEpisodeAiringDate;
       return (
         this.anime.airingStatus === 'finished airing' ||
-        (this.nextCalendarAiringEpisode && this.anime.nextEpisode < this.nextCalendarAiringEpisode) ||
-        (this.anime.isAired && this.nextEpisodeAiringDate && this.nextEpisodeAiringDate.date <= DateTime.local())
+        airing?.aired ||
+        (airing?.date ? airing.date.toMillis() <= this.now : this.anime.nextEpisode === 1 && this.anime.isAired)
       );
     },
     formattedAiringDate() {
-      if (this.nextEpisodeIsAired) {
-        return null;
-      }
-      if (!this.nextEpisodeAiringDate) {
-        return '?';
-      }
+      if (this.nextEpisodeIsAired) return null;
+      if (!this.nextEpisodeAiringDate) return '?';
+
       const { date, precision } = this.nextEpisodeAiringDate;
-      const now = DateTime.local();
-      const hours = Math.ceil(Math.abs(date.diff(now, 'hours').toObject().hours));
-      if (hours <= 24) {
-        // less than a day
-        return date.day === now.day ? date.toRelative() : date.toRelativeCalendar();
+      const local = date.setLocale(this.language);
+      if (precision === 'time') {
+        const today = local.hasSame(DateTime.fromMillis(this.now), 'day');
+        return local.toLocaleString(today ? DateTime.TIME_24_SIMPLE : DateTime.DATETIME_MED_WITH_WEEKDAY);
       }
-      if (precision === 'day') {
-        const weekday = date.weekdayLong;
-        const formattedDate = date.toLocaleString(this.isSmallElement ? DateTime.DATE_FULL : DateTime.DATE_MED);
-        return this.isSmallElement ? formattedDate : `${weekday} ${formattedDate}`;
-      }
-      if (precision === 'month') {
-        return date.toLocaleString({ month: 'long', year: 'numeric' });
-      }
-      return date.toLocaleString({ year: 'numeric' });
+      if (precision === 'day') return local.toLocaleString(DateTime.DATE_MED);
+      if (precision === 'month') return local.toLocaleString({ month: 'long', year: 'numeric' });
+      return local.toLocaleString({ year: 'numeric' });
     },
     params() {
       return {
@@ -283,11 +207,7 @@ export default {
     },
   },
   mounted() {
-    this.width = this.$el.offsetWidth;
-
-    if (!this.display) {
-      this.$emit('loaded', this.anime.id);
-    }
+    this.width = this.$el.offsetWidth || 0;
   },
   methods: {
     ...mapActions('store', ['updateEpisode']),
@@ -303,10 +223,10 @@ export default {
       const completed = this.anime.isLastEpisode;
       const status = this.anime.status;
 
-      const t = this.$t.bind(this.$root); // https://github.com/kazupon/vue-i18n/issues/184
+      const t = this.$t;
 
       this.updateEpisode(this.anime)
-        .then(({ ok }) => {
+        .then(({ ok } = {}) => {
           if (ok) {
             if (completed) {
               this.$q.notify({
@@ -322,7 +242,6 @@ export default {
                 this.$q.notify({
                   message: t('statusChanged', { title: this.title, status: t('status.watching') }),
                   type: 'info',
-                  html: true,
                 });
               }
             }
@@ -342,3 +261,31 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+/* Let long titles and airing dates determine the minimum height of the cover. */
+.episode-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-decoration: none;
+}
+
+.episode-cover > * {
+  grid-area: 1 / 1;
+}
+
+.overlay {
+  padding-top: 100px;
+}
+
+/* Keep the button as the pointer target when crossing its icon. */
+.q-btn :deep(.q-btn__content) {
+  pointer-events: none;
+}
+
+.episode-info {
+  position: absolute;
+  top: 56px;
+  left: 8px;
+}
+</style>

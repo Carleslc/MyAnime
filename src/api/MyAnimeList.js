@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { i18n } from '@/boot/i18n';
+import { listChanges } from '@/model/catalogue';
 import { Anime } from '@/model/Anime';
 import { notifyError } from '@/utils/errors';
 import { API, encodeParams } from './API';
@@ -11,13 +12,15 @@ function parseAnimes(animes) {
     const fields = {
       id: anime.id,
       title: anime.title,
-      alternativeTitles: anime.alternative_titles,
-      cover: anime.main_picture.medium,
+      alternativeTitles: { synonyms: [], ...anime.alternative_titles },
+      cover: anime.main_picture?.medium || '/chibi.png',
       status: anime.my_list_status.status.replace(/_/g, '-'),
-      type: anime.media_type.toLowerCase(),
-      genres: anime.genres.map((genre) => genre.name.toLowerCase()),
+      type: anime.media_type === 'tv_special' ? 'special' : (anime.media_type || 'unknown').toLowerCase(),
+      genres: (anime.genres || []).map((genre) => genre.name.toLowerCase()),
       lastWatchedEpisode: anime.my_list_status.num_episodes_watched,
       startDate: anime.start_date,
+      watchStartDate: anime.my_list_status.start_date,
+      watchFinishDate: anime.my_list_status.finish_date,
       updatedAt: anime.my_list_status.updated_at,
     };
 
@@ -46,7 +49,7 @@ export class MyAnimeList extends API {
   constructor() {
     super({
       name: 'MyAnimeList',
-      image: 'mal.png',
+      image: '/mal.png',
       homeUrl: 'https://myanimelist.net/',
       profileUrl: 'https://myanimelist.net/profile/',
       registerUrl: 'https://myanimelist.net/register.php',
@@ -71,13 +74,23 @@ export class MyAnimeList extends API {
       username,
       password,
     });
-    if (response.ok && response.data) {
-      this.updateAuthInfo(response.data);
+    if (!response.ok) return false;
+    if (!response.data?.access_token) {
+      notifyError(i18n.t('malUnavailable'));
+      return false;
     }
+    this.updateAuthInfo(response.data);
+    return true;
   }
 
   onError(e) {
-    if (e.response && e.response.data && e.response.data.error) {
+    const { status, data } = e.response || {};
+    if (status === 403 && typeof data === 'string' && data.includes('was not whitelisted by the operator of this proxy')) {
+      const local = ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname);
+      notifyError(i18n.t(local ? 'malLocalOrigin' : 'malBlockedOrigin'));
+    } else if (!e.response || status >= 500) {
+      notifyError(i18n.t('malUnavailable'));
+    } else if (data?.error) {
       // e.response.status e.response.data.error (e.response.data.message)
       // 400 invalid_grant (Incorrect username or password.)
       // 403 too_many_failed_login_attempts (Too many failed login attempts. Please try to login again after several hours.)
@@ -107,7 +120,7 @@ export class MyAnimeList extends API {
       },
       {
         baseURL: 'https://myanimelist.net/v1',
-      }
+      },
     );
     if (response.ok && response.data) {
       this.updateAuthInfo(response.data);
@@ -135,10 +148,44 @@ export class MyAnimeList extends API {
     return null;
   }
 
-  // eslint-disable-next-line class-methods-use-this
   getUserProfileUrl(username) {
     const suffix = username ? `profile/${username}` : '';
     return `https://myanimelist.net/${suffix}`;
+  }
+
+  // Catalogue reads are public. Keep their errors independent of list pagination.
+  async catalogue(path, params) {
+    if (this.accessToken) await this.authenticated();
+    const { data } = await this.axios.get(this.url(path), { params, timeout: 15000 });
+    return data;
+  }
+
+  async searchAnime(q, offset = 0) {
+    const data = await this.catalogue('/anime', {
+      q,
+      offset,
+      limit: 24,
+      fields: 'main_picture,media_type,start_date,num_episodes,mean,my_list_status{status}',
+    });
+    return { items: data.data.map(({ node }) => node), more: Boolean(data.paging?.next && data.data.length) };
+  }
+
+  async animeDetails(id) {
+    const anime = await this.catalogue(`/anime/${id}`, {
+      fields: [
+        'alternative_titles,main_picture,media_type,genres,status,start_date,end_date,broadcast,num_episodes',
+        'synopsis,mean,rank,studios,average_episode_duration',
+        'my_list_status{num_episodes_watched,status,start_date,finish_date,updated_at}',
+      ].join(','),
+    });
+    if (anime?.id !== Number(id)) throw new Error('Invalid anime response');
+    return anime;
+  }
+
+  async saveListStatus({ anime, status, episodes }) {
+    await this.authenticated();
+    const changes = listChanges(anime, status, episodes, DateTime.local().toISODate());
+    return this.putFormEncoded(`/anime/${anime.id}/my_list_status`, changes);
   }
 
   async getAnimes(username, status = null, next = false) {
@@ -157,7 +204,7 @@ export class MyAnimeList extends API {
       fields: [
         'id',
         'title',
-        'alternative_titles{en,synonyms}',
+        'alternative_titles{en,ja,synonyms}',
         'main_picture',
         'media_type',
         'genres',
@@ -166,7 +213,7 @@ export class MyAnimeList extends API {
         'end_date',
         'broadcast',
         'num_episodes',
-        'my_list_status{num_episodes_watched,status,updated_at}',
+        'my_list_status{num_episodes_watched,status,start_date,finish_date,updated_at}',
       ].join(','),
     };
 
@@ -189,10 +236,17 @@ export class MyAnimeList extends API {
     return parseAnimes(response.data.data);
   }
 
-  updateEpisode(anime) {
-    return this.putFormEncoded(`/anime/${anime.id}/my_list_status`, {
+  async updateEpisode(anime) {
+    await this.authenticated();
+    const update = {
       num_watched_episodes: anime.nextEpisode,
       status: anime.isLastEpisode ? 'completed' : 'watching',
-    });
+    };
+    // These are the viewer's calendar dates, independent of the Japanese premiere.
+    const today = DateTime.local().toISODate();
+    if (anime.nextEpisode === 1 && !anime.watchStartDate) update.start_date = today;
+    if (anime.isLastEpisode && !anime.watchFinishDate) update.finish_date = today;
+
+    return this.putFormEncoded(`/anime/${anime.id}/my_list_status`, update);
   }
 }

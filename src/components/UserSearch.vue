@@ -1,6 +1,15 @@
 <template>
   <q-form @submit="searchUserInput">
-    <q-input v-model="input" dark dense standout placeholder="Username" class="user-search">
+    <q-input
+      v-model="input"
+      dark
+      dense
+      standout
+      :aria-label="$t('username')"
+      :placeholder="$t('searchPlaceholder')"
+      class="user-search"
+      @keydown.down.stop
+    >
       <template v-slot:prepend>
         <span class="prefix">@</span>
         <q-tooltip
@@ -17,14 +26,14 @@
         <q-btn
           :flat="username === input || !filled"
           :loading="isLoading"
-          :disabled="!filled"
+          :disable="!filled"
           icon="search"
+          :aria-label="$t('searchUser')"
           type="submit"
-          @click="searchUserInput"
+          @click.prevent="searchUserInput"
         />
       </template>
     </q-input>
-    <password-dialog />
   </q-form>
 </template>
 
@@ -33,6 +42,10 @@ import { isBlank, trim } from '@/utils/strings';
 import { mapState, mapGetters, mapActions } from 'vuex';
 
 export default {
+  props: {
+    autoLoad: Boolean,
+  },
+  emits: ['search'],
   data() {
     return {
       input: '',
@@ -53,15 +66,15 @@ export default {
     },
   },
   created() {
-    if (this.hasUsername) {
-      this.input = this.username;
-      this.searchUserInput();
-    }
+    this.input = this.username;
+    if (this.autoLoad && this.hasUsername) this.searchUserInput();
   },
   methods: {
     ...mapActions('store', ['searchUser']),
     searchUserInput() {
+      if (!this.filled || this.isLoading) return;
       this.searchUser(trim(this.input));
+      this.$emit('search');
     },
   },
 };

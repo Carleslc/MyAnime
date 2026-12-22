@@ -1,47 +1,26 @@
 import { newAxios } from './API';
 
-const API_URL = 'https://anime.carleslc.me';
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'https://anime.carleslc.me');
+
+export function indexCalendar(airingAnimes) {
+  const calendar = Object.create(null);
+  for (const { malId, title, episode, date } of airingAnimes) {
+    // Older servers only sent the title. Never match a different MAL ID by title.
+    const key = malId ? `mal:${malId}` : `title:${title}`;
+    if (!Number.isInteger(Number(episode)) || episode <= 0 || !Number.isFinite(Date.parse(date))) continue;
+    const episodes = (calendar[key] ??= {});
+    episodes[episode] = date;
+  }
+  return calendar;
+}
 
 export default class Backend {
   constructor() {
-    this.axios = newAxios({
-      baseUrl: API_URL,
-    });
-  }
-
-  get(endpoint, headers) {
-    return this.axios.get(endpoint, headers);
+    this.axios = newAxios({ baseUrl: API_URL, timeout: 20000 });
   }
 
   async getCalendar() {
-    const response = await this.get('/calendar');
-
-    if (response.status !== 200 || !response.data.airingAnimes) {
-      return {};
-    }
-
-    const airingAnimes = response.data.airingAnimes;
-
-    const calendar = {};
-
-    airingAnimes.forEach((airingAnime) => {
-      let anime = calendar[airingAnime.title];
-      if (!anime) {
-        anime = {};
-        calendar[airingAnime.title] = anime;
-      }
-      anime[airingAnime.episode] = airingAnime.date;
-    });
-
-    /*
-    {
-      "One Piece": {
-        "835": "2018-05-06T00:30:00Z",
-        ...
-      },
-      ...
-    }
-    */
-    return calendar;
+    const { data } = await this.axios.get('/calendar');
+    return indexCalendar(data.airingAnimes);
   }
 }
