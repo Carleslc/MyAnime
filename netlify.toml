@@ -1,3 +1,4 @@
 [build]
+  command = "yarn build"
   publish = "dist/spa"
   functions = "netlify/functions"
