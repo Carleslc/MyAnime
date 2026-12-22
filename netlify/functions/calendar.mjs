@@ -1,6 +1,26 @@
 import calendar from '../../backend/calendar.js';
 
-const getCalendar = calendar.createCalendar();
+async function loadCalendar(now) {
+  try {
+    const response = await fetch('https://anime.carleslc.me/calendar', {
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const { airingAnimes } = await response.json();
+    // Reject the legacy title-only format and outdated schedules.
+    if (
+      !Array.isArray(airingAnimes) ||
+      !airingAnimes.some((entry) => entry && 'malId' in entry && Date.parse(entry.date) > now * 1000)
+    )
+      throw new Error('Missing or outdated schedule');
+    return { airingAnimes };
+  } catch (error) {
+    console.warn('Using AniList fallback', error.message);
+    return calendar.retrieve(now);
+  }
+}
+
+const getCalendar = calendar.createCalendar(null, loadCalendar);
 
 export const config = { path: '/calendar' };
 

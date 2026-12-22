@@ -26,7 +26,19 @@ Tests use fixtures and do not write to MyAnimeList. The production build replace
 
 ## Calendar API
 
+The Netlify function requests `https://anime.carleslc.me/calendar` first. If the server is unreachable, still serves the old title-only format or has no upcoming episodes, it fetches the schedule directly from AniList.
+
 Run `npm start` in `backend/` or use `docker compose up` there to include Redis. The server reads `HOST` and `PORT` (default 3000). Set `REDIS_HOST` to enable shared caching, optionally with `REDIS_PORT` and `REDIS_KEY`. Without Redis the service keeps the calendar in memory.
+
+For an existing Docker Compose installation, update the checkout on the server and run these commands from its `backend/` directory. Recreate the application container to install the locked dependencies and load the new code even when the Compose file has not changed.
+
+```sh
+docker compose config --quiet
+docker compose up -d redis
+docker compose up -d --no-deps --force-recreate my-anime
+curl --retry 8 --retry-connrefused --retry-delay 3 -fsS http://localhost:3000/calendar
+curl -fsS https://anime.carleslc.me/calendar
+```
 
 `GET /calendar` returns JSON with one entry per MyAnimeList ID and episode. When AniList has no MyAnimeList link, the entry has `malId: null` and is grouped by title and episode. MyAnime matches the ID first. For unlinked entries only, it checks exact titles in order of preference, starting with the user's per-series selection, then the main title, English title, Japanese title and synonyms from MyAnimeList.
 
