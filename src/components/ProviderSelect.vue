@@ -44,7 +44,7 @@
       </q-item>
     </template>
     <template v-if="provider && icon" v-slot:after>
-      <tooltip-button flat dense :href="providerUrl" target="_blank" :tooltip="provider.label" below>
+      <tooltip-button flat dense :href="providerUrl" target="_blank" :tooltip="provider.label" below :align-end="alignTooltipEnd">
         <q-avatar rounded size="sm">
           <img :src="provider.value.icon" :alt="provider.label" />
         </q-avatar>
@@ -64,6 +64,7 @@ export default {
   components: { TooltipButton },
   mixins: [bind('provider', Object)],
   props: {
+    alignTooltipEnd: Boolean,
     icon: {
       type: Boolean,
       default: false,

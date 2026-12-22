@@ -92,7 +92,14 @@
             </q-item-section>
             <q-item-section class="q-pt-sm">
               <q-item-label header class="q-px-sm">{{ $t('selectProvider') }}</q-item-label>
-              <provider-select :model-value="provider" dark icon class="q-pr-xs" @update:model-value="setProvider" />
+              <provider-select
+                :model-value="provider"
+                dark
+                icon
+                align-tooltip-end
+                class="q-pr-xs"
+                @update:model-value="setProvider"
+              />
             </q-item-section>
             <q-item-section class="q-pt-lg">
               <q-item-label header class="q-px-sm">{{ $t('animeStatus') }}</q-item-label>

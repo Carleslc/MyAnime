@@ -105,6 +105,12 @@
                 :label="$t('catalogue.status')"
                 @update:model-value="editor.changeStatus"
               >
+                <template #selected-item="{ opt }">
+                  <span class="row items-center no-wrap">
+                    <q-icon :name="opt.icon" size="20px" class="q-mr-sm" />
+                    {{ opt.label }}
+                  </span>
+                </template>
                 <template #option="{ itemProps, opt }">
                   <q-item v-bind="itemProps">
                     <q-item-section avatar>
