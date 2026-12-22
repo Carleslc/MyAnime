@@ -9,7 +9,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src backend tests vite.config.mjs",
+    "lint": "eslint src backend netlify tests vite.config.mjs",
     "test": "vitest run tests && node --test backend/calendar.test.js"
   },
   "dependencies": {

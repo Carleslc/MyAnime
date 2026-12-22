@@ -1,0 +1,3 @@
+[build]
+  publish = "dist/spa"
+  functions = "netlify/functions"

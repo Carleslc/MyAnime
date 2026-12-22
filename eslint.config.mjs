@@ -6,6 +6,10 @@ export default [
   js.configs.recommended,
   ...vue.configs['flat/essential'],
   {
+    files: ['netlify/functions/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['src/**/*.{js,vue}', 'tests/**/*.js'],
     languageOptions: { globals: globals.browser },
     rules: { 'vue/multi-word-component-names': 'off' },

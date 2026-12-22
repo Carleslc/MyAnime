@@ -1,6 +1,6 @@
 import { newAxios } from './API';
 
-const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'https://anime.carleslc.me');
+const API_URL = import.meta.env.VITE_API_URL || '';
 
 export function indexCalendar(airingAnimes) {
   const calendar = Object.create(null);

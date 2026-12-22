@@ -11,7 +11,7 @@ npm --prefix backend start
 
 In a second terminal, run `yarn dev`. Open **http://localhost:8080/**. The MyAnimeList proxy checks the exact origin and rejects `127.0.0.1` or a different port with HTTP 403. Stop the dev server before running `yarn preview`, which uses the same port for this reason.
 
-Vite proxies `/calendar` to http://127.0.0.1:3000 during development. You can instead set `VITE_API_URL` to an existing backend before starting Vite or building. The production default is https://anime.carleslc.me.
+Vite proxies `/calendar` to http://127.0.0.1:3000 during development. Netlify serves the same path using `netlify/functions/calendar.mjs`. Both use the calendar implementation in `backend/calendar.js`. Set `VITE_API_URL` before starting Vite or building to use a separate API.
 
 ## Verification and release
 
@@ -22,7 +22,7 @@ yarn build
 yarn preview
 ```
 
-Tests use fixtures and do not write to MyAnimeList. The production build replaces the tracked `dist/spa` bundle, including the legacy site under `old/`. Publish that directory to the static host. Deploy the backend separately before the frontend.
+Tests use fixtures and do not write to MyAnimeList. The production build replaces the tracked `dist/spa` bundle, including the legacy site under `old/`. Deploy from the repository root so Netlify can publish both the bundle and the calendar function. On other static hosts, deploy the Express API separately and configure `VITE_API_URL` before building.
 
 ## Calendar API
 
