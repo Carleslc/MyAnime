@@ -51,6 +51,7 @@
             flat
             no-caps
             class="schedule-day"
+            :class="{ 'has-tracked': onlyMine && day.episodes.some((entry) => link(entry).status) }"
             :aria-label="fullDate(day.date)"
             :aria-pressed="day.key === selected.key"
             @click="selectDay(day)"
@@ -67,8 +68,26 @@
         <div class="day-heading row items-center" aria-live="polite">
           <h2>{{ fullDate(selected.date) }}</h2>
           <q-badge rounded>{{ $t('schedule.count', episodes.length) }}</q-badge>
+          <div v-if="userFetched" class="row items-center q-ml-auto">
+            <q-spinner v-if="checkingLists" size="18px" />
+            <q-toggle
+              dark
+              color="accent"
+              :model-value="onlyMine"
+              :label="$t('schedule.onlyMine')"
+              @update:model-value="toggleMine"
+            />
+          </div>
         </div>
-        <p v-if="!episodes.length" class="text-center q-my-xl">{{ $t('schedule.empty') }}</p>
+        <q-banner v-if="listsFailed && userFetched" dark rounded class="schedule-notice q-mb-md">
+          {{ $t('schedule.listsFailed') }}
+          <template #action>
+            <q-btn flat no-caps icon="refresh" :label="$t('catalogue.retry')" @click="loadLists" />
+          </template>
+        </q-banner>
+        <p v-if="!episodes.length && !(onlyMine && (checkingLists || listsFailed))" class="text-center q-my-xl">
+          {{ $t(onlyMine ? 'schedule.emptyMine' : 'schedule.empty') }}
+        </p>
         <div v-else class="schedule-grid">
           <router-link
             v-for="entry in episodes"
@@ -86,6 +105,16 @@
                 <time :datetime="entry.date">{{ localTime(entry.time) }}</time>
                 <span v-if="entry.time <= clock" class="aired">{{ $t('schedule.aired') }}</span>
                 <span v-else>{{ relativeTime(entry.time) }}</span>
+                <q-icon
+                  v-if="entry.status"
+                  :name="statusIcons[entry.status]"
+                  size="19px"
+                  class="q-ml-auto"
+                  role="img"
+                  :aria-label="$t('status.' + statusKey(entry.status))"
+                >
+                  <q-tooltip>{{ $t('status.' + statusKey(entry.status)) }}</q-tooltip>
+                </q-icon>
               </div>
               <strong class="airing-title ellipsis-3-lines">{{ entry.title }}</strong>
               <div class="airing-episode row items-center justify-between">
@@ -104,14 +133,23 @@
 import { DateTime } from 'luxon';
 import { mapActions, mapGetters, mapState } from 'vuex';
 import { scheduleLinks, scheduleWeek } from '@/model/schedule';
+import { statusIcons, statusKey } from '@/model/catalogue';
 import { upcomingSeasons } from '@/model/seasons';
 import SeasonCalendar from '@/components/SeasonCalendar.vue';
 
 export default {
   components: { SeasonCalendar },
-  data: () => ({ loading: false, lastSeason: null }),
+  data: () => ({
+    loading: false,
+    lastSeason: null,
+    statusIcons,
+    checkingLists: false,
+    listsFailed: false,
+    listRequest: 0,
+  }),
   computed: {
     ...mapState('store', ['language', 'now', 'airingAnimes', 'calendarFailed', 'animes']),
+    ...mapState('store', ['api', 'userFetched', 'calendarLists']),
     ...mapGetters('store', ['titleByAnimeId']),
     clock() {
       return DateTime.fromMillis(this.now).setLocale(this.language);
@@ -131,16 +169,38 @@ export default {
     selected() {
       return this.week.find((day) => day.key === this.$route.query.day) || this.week[0];
     },
+    onlyMine() {
+      return this.userFetched && this.$route.query.mine === '1';
+    },
+    needsLists() {
+      return (
+        !this.season && this.userFetched && (!this.calendarLists || this.now - this.calendarLists.updatedAt >= 3600000)
+      );
+    },
+    link() {
+      return scheduleLinks(this.calendarLists?.lists || this.animes, this.titleByAnimeId);
+    },
     episodes() {
-      const link = scheduleLinks(this.animes, this.titleByAnimeId);
-      return this.selected.episodes.map((entry) => ({
-        ...entry,
-        ...link(entry),
-        key: JSON.stringify([entry.malId, entry.title, entry.episode]),
-      }));
+      return this.selected.episodes
+        .map((entry) => ({
+          ...entry,
+          ...this.link(entry),
+          key: JSON.stringify([entry.malId, entry.title, entry.episode]),
+        }))
+        .filter((entry) => !this.onlyMine || entry.status);
     },
   },
   watch: {
+    needsLists: {
+      immediate: true,
+      handler(needed) {
+        if (needed) this.loadLists();
+        else {
+          this.listRequest++;
+          this.checkingLists = this.listsFailed = false;
+        }
+      },
+    },
     season: {
       immediate: true,
       handler(value) {
@@ -149,7 +209,27 @@ export default {
       },
     },
   },
+  beforeUnmount() {
+    this.listRequest++;
+  },
   methods: {
+    statusKey,
+    async loadLists() {
+      const request = ++this.listRequest;
+      this.checkingLists = true;
+      this.listsFailed = false;
+      try {
+        const lists = await this.api.calendarLists();
+        if (request === this.listRequest) this.$store.commit('store/setCalendarLists', lists);
+      } catch {
+        if (request === this.listRequest) this.listsFailed = true;
+      } finally {
+        if (request === this.listRequest) this.checkingLists = false;
+      }
+    },
+    toggleMine(enabled) {
+      this.$router.replace({ query: { ...this.$route.query, mine: enabled ? '1' : undefined } });
+    },
     ...mapActions('store', ['fetchCalendar']),
     async load() {
       this.loading = true;
@@ -160,7 +240,7 @@ export default {
       }
     },
     selectDay(day) {
-      const query = day === this.week[0] ? {} : { day: day.key };
+      const query = { ...this.$route.query, day: day === this.week[0] ? undefined : day.key };
       this.$router.replace({ name: 'calendar', query });
     },
     selectView(view) {
@@ -168,7 +248,8 @@ export default {
       this.selectSeason(view === 'seasons' ? key : undefined);
     },
     selectSeason(season) {
-      this.$router.replace({ name: 'calendar', query: { day: this.$route.query.day, season } });
+      const { day, mine } = this.$route.query;
+      this.$router.replace({ name: 'calendar', query: { day, mine, season } });
     },
     back() {
       if (this.$router.options.history.state.back) this.$router.back();
@@ -250,6 +331,9 @@ export default {
       background: white;
       color: $secondary;
       box-shadow: 0 2px 6px rgba(black, 0.12);
+    }
+    &.has-tracked {
+      box-shadow: inset 0 -4px $accent;
     }
   }
   .day-heading {

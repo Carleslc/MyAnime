@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { MyAnimeList } from '@/api/MyAnimeList';
-import { listChanges, validProgress } from '@/model/catalogue';
+import { listChanges, relatedSeasons, validProgress } from '@/model/catalogue';
 import actions from '@/store/store/actions';
 import mutations from '@/store/store/mutations';
 
@@ -34,6 +34,7 @@ it('reads details including personal status and rejects a different anime', asyn
   expect(await api.animeDetails('21')).toEqual(anime);
   expect(api.axios.get.mock.calls[0][0]).toBe('/v2/anime/21');
   expect(api.axios.get.mock.calls[0][1].params.fields).toContain('my_list_status');
+  expect(api.axios.get.mock.calls[0][1].params.fields).toContain('related_anime');
   await expect(api.animeDetails('22')).rejects.toThrow();
 });
 
@@ -98,4 +99,28 @@ it('only refreshes the current list and search status after a confirmed save', a
   expect(api.resetOffsets).toHaveBeenCalledOnce();
   expect(ctx.dispatch).toHaveBeenCalledWith('fetchAnimes');
   expect(state.loading).toBe(0);
+});
+
+it('loads every tracking list page without moving the grid offsets', async () => {
+  const api = new MyAnimeList();
+  api.authenticated = vi.fn();
+  api.catalogue = vi.fn(async (path, { status, offset }) => {
+    expect(path).toBe('/users/@me/animelist');
+    const more = status === 'on_hold' && !offset;
+    return { data: [{ node: { ...anime, id: offset + 1 } }], paging: more ? { next: 'more' } : {} };
+  });
+  const lists = await api.calendarLists();
+  expect(Object.keys(lists)).toEqual(['watching', 'on_hold', 'plan_to_watch']);
+  expect(lists.on_hold[1]).toMatchObject({ id: 2, status: 'on_hold' });
+  expect(api.offsets).toEqual({});
+});
+
+it('keeps only direct prequels and sequels, with no duplicates or self links', () => {
+  const link = (id, relation_type) => ({ node: { id }, relation_type });
+  const prequel = link(1, 'prequel');
+  const sequel = link(3, 'sequel');
+  expect(
+    relatedSeasons({ id: 2, related_anime: [sequel, link(4, 'other'), link(2, 'sequel'), prequel, prequel] }),
+  ).toEqual([prequel, sequel]);
+  expect(relatedSeasons(anime)).toEqual([]);
 });

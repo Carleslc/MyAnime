@@ -85,7 +85,11 @@ export class MyAnimeList extends API {
 
   onError(e) {
     const { status, data } = e.response || {};
-    if (status === 403 && typeof data === 'string' && data.includes('was not whitelisted by the operator of this proxy')) {
+    if (
+      status === 403 &&
+      typeof data === 'string' &&
+      data.includes('was not whitelisted by the operator of this proxy')
+    ) {
       const local = ['localhost', '127.0.0.1', '[::1]'].includes(globalThis.location?.hostname);
       notifyError(i18n.t(local ? 'malLocalOrigin' : 'malBlockedOrigin'));
     } else if (!e.response || status >= 500) {
@@ -181,7 +185,8 @@ export class MyAnimeList extends API {
         offset,
       }).catch((error) => {
         // MAL can return not_found for seasons without announcements yet.
-        if (!offset && error.response?.status === 404 && error.response.data?.error === 'not_found') return { data: [] };
+        if (!offset && error.response?.status === 404 && error.response.data?.error === 'not_found')
+          return { data: [] };
         throw error;
       });
       const previous = items.size;
@@ -196,12 +201,46 @@ export class MyAnimeList extends API {
     const anime = await this.catalogue(`/anime/${id}`, {
       fields: [
         'alternative_titles,main_picture,media_type,genres,status,start_date,end_date,broadcast,num_episodes',
-        'synopsis,mean,rank,studios,average_episode_duration',
+        'synopsis,mean,rank,studios,average_episode_duration,related_anime',
         'my_list_status{num_episodes_watched,status,start_date,finish_date,updated_at}',
       ].join(','),
     });
     if (anime?.id !== Number(id)) throw new Error('Invalid anime response');
     return anime;
+  }
+
+  async calendarLists() {
+    await this.authenticated();
+    // Keep the calendar independent of the grid's lazy-loading offsets.
+    const lists = await Promise.all(
+      ['watching', 'on_hold', 'plan_to_watch'].map(async (status) => {
+        const entries = new Map();
+        let offset = 0;
+        while (true) {
+          const { data, paging } = await this.catalogue('/users/@me/animelist', {
+            status,
+            offset,
+            limit: 1000,
+            fields: 'alternative_titles{en,ja,synonyms},main_picture',
+          });
+          const count = entries.size;
+          for (const { node } of data) {
+            entries.set(node.id, {
+              id: node.id,
+              title: node.title,
+              alternativeTitles: node.alternative_titles,
+              cover: node.main_picture?.medium,
+              status,
+            });
+          }
+          if (!paging?.next) break;
+          if (entries.size === count) throw new Error('Incomplete tracking list');
+          offset += data.length;
+        }
+        return [status, [...entries.values()]];
+      }),
+    );
+    return Object.fromEntries(lists);
   }
 
   async saveListStatus({ anime, status, episodes }) {

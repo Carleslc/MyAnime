@@ -35,6 +35,7 @@ export function scheduleLinks(lists, titleById) {
     const title = (id && titleById(id)) || anime?.title || entry.title;
     return {
       title,
+      status: anime?.status?.replaceAll('-', '_'),
       cover: entry.cover || anime?.cover,
       to: id ? { name: 'anime', params: { id } } : { name: 'search', query: { q: title } },
     };

@@ -32,6 +32,7 @@ export function newState() {
     catalogue: null,
     seasons: {},
     calendar: {},
+    calendarLists: null,
     airingAnimes: [],
     calendarFailed: false,
     now: Date.now(),

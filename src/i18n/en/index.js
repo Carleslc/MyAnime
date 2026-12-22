@@ -13,6 +13,9 @@ export default {
   animeCalendar: 'Anime Calendar',
   animeCalendarDescription: 'Weekly schedule and seasonal premieres',
   schedule: {
+    onlyMine: 'My lists only',
+    emptyMine: 'No episodes from your lists are scheduled for this day.',
+    listsFailed: 'Could not load all your tracking lists.',
     week: 'Week',
     seasons: 'Seasons',
     winter: 'Winter',
@@ -43,6 +46,8 @@ export default {
   alreadyAired: 'Already aired',
   notYetAired: 'Not yet aired',
   catalogue: {
+    prequel: 'Prequel',
+    sequel: 'Sequel',
     search: 'Search',
     placeholder: 'Anime title',
     hint: 'Enter at least 3 characters to search MyAnimeList.',

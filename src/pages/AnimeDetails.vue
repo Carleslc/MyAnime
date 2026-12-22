@@ -177,6 +177,20 @@
           <h2>{{ $t('catalogue.synopsis') }}</h2>
           <p class="synopsis">{{ anime.synopsis }}</p>
         </template>
+        <div v-if="relations.length" class="related-seasons">
+          <router-link
+            v-for="{ node, relation_type } in relations"
+            :key="node.id"
+            :to="{ name: 'anime', params: { id: node.id } }"
+            class="related-season row no-wrap items-center"
+          >
+            <q-img :src="node.main_picture?.medium || '/chibi.png'" width="64px" height="90px" alt="" />
+            <div class="col q-px-sm">
+              <div class="text-caption">{{ $t('catalogue.' + relation_type) }}</div>
+              <strong>{{ titleByAnimeId(node.id) || node.title }}</strong>
+            </div>
+          </router-link>
+        </div>
       </article>
     </q-card>
   </div>
@@ -188,7 +202,7 @@ import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
 import { nextBroadcast } from '@/model/airing';
 import { DateTime } from 'luxon';
 import { openURL } from 'quasar';
-import { formatDate, formatType, listStatuses, statusIcons, statusKey } from '@/model/catalogue';
+import { formatDate, formatType, listStatuses, relatedSeasons, statusIcons, statusKey } from '@/model/catalogue';
 import { createListEditor } from '@/model/listEditor';
 import { AuthenticationNeededException, notifyError } from '@/utils/errors';
 
@@ -209,6 +223,9 @@ export default {
     },
     title() {
       return this.titleByAnimeId(this.anime.id) || this.anime.title;
+    },
+    relations() {
+      return relatedSeasons(this.anime);
     },
     aliases() {
       const alt = this.anime.alternative_titles;
@@ -521,6 +538,27 @@ export default {
       .q-icon {
         font-size: 26px;
       }
+    }
+  }
+  .related-seasons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .related-season {
+    background: rgba(white, 0.1);
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+    &:hover, &:focus-visible {
+      background: rgba(white, 0.2);
+    }
+    .text-caption {
+      color: #ffd3f5;
     }
   }
   .synopsis {

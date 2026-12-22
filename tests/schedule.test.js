@@ -56,3 +56,10 @@ it('offers a title search when a MAL ID is missing and a match is ambiguous or u
     expect(ambiguous({ title: q }).to).toEqual({ name: 'search', query: { q } });
   }
 });
+
+it('matches tracking status by ID and uses exact titles only for unlinked broadcasts', () => {
+  const lookup = scheduleLinks({ 'on-hold': [{ ...anime, status: 'on-hold' }] }, titleById);
+  expect(lookup({ malId: 21, title: 'Different' }).status).toBe('on_hold');
+  expect(lookup({ malId: null, title: 'Alias' }).status).toBe('on_hold');
+  expect(lookup({ malId: 42, title: 'Alias' }).status).toBeUndefined();
+});

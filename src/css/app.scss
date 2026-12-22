@@ -13,6 +13,12 @@ body {
   font-size: inherit;
 }
 
+// Quasar sizes both parts in em relative to the toggle's inner font size.
+.q-toggle__track,
+.q-toggle__thumb {
+  font-size: inherit;
+}
+
 .q-page,
 .q-footer {
   background: transparent;

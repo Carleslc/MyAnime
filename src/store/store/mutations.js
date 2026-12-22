@@ -35,12 +35,14 @@ export default {
     state.seasons[key] = { items, updatedAt: Date.now() };
   },
   updateCatalogue(state, { id, update }) {
+    state.calendarLists = null;
     for (const results of [state.catalogue, ...Object.values(state.seasons || {})]) {
       const item = results?.items.find((entry) => entry.id === id);
       if (item) item.my_list_status = update;
     }
   },
   resetAnimes(state) {
+    state.calendarLists = null;
     state.api.resetOffsets();
     state.fetched = false;
     state.animes = {
@@ -115,6 +117,9 @@ export default {
     state.calendar = calendar;
     state.airingAnimes = airingAnimes;
     state.calendarFailed = false;
+  },
+  setCalendarLists(state, lists) {
+    state.calendarLists = { lists, updatedAt: Date.now() };
   },
   calendarUnavailable(state) {
     state.calendarFailed = true;

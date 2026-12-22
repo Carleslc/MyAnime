@@ -13,6 +13,9 @@ export default {
   animeCalendar: 'Calendario Anime',
   animeCalendarDescription: 'Emisión semanal y estrenos',
   schedule: {
+    onlyMine: 'Solo mis listas',
+    emptyMine: 'No hay emisiones de tus listas para este día.',
+    listsFailed: 'No se han podido consultar todas tus listas.',
     week: 'Semana',
     seasons: 'Temporadas',
     winter: 'Invierno',
@@ -43,6 +46,8 @@ export default {
   alreadyAired: 'Disponible',
   notYetAired: 'No disponible',
   catalogue: {
+    prequel: 'Precuela',
+    sequel: 'Secuela',
     search: 'Buscar',
     placeholder: 'Título del anime',
     hint: 'Escribe al menos 3 caracteres para buscar en MyAnimeList.',

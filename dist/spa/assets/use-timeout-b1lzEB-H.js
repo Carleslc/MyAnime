@@ -1,0 +1,1 @@
+import{N as e,Qt as t,Ut as n,en as r,hn as i}from"./index-BYvjKC9q.js";function a(){let a=i(!1),o=null,s=n();function c(){o!==null&&(clearTimeout(o),o=null,a.value=!1)}return s!==null&&(r(c),t(c)),{isTimeoutPending:a,removeTimeout:c,registerTimeout(t,n){s!==null&&e(s)||(c(),a.value=!0,o=setTimeout(()=>{o=null,a.value=!1,t()},n))}}}export{a as t};

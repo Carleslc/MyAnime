@@ -9,6 +9,17 @@ export const statusIcons = {
 };
 export const listStatuses = Object.keys(statusIcons);
 
+export function relatedSeasons(anime) {
+  const seen = new Set([anime.id]);
+  return (anime.related_anime || [])
+    .filter(({ node, relation_type }) => {
+      if (!['prequel', 'sequel'].includes(relation_type) || !node?.id || seen.has(node.id)) return false;
+      seen.add(node.id);
+      return true;
+    })
+    .sort((a, b) => a.relation_type.localeCompare(b.relation_type));
+}
+
 export function formatDate(value, language) {
   const date = DateTime.fromISO(value).setLocale(language);
   return value.length === 10 && date.isValid ? date.toLocaleString(DateTime.DATE_MED) : value;
