@@ -1,6 +1,6 @@
 const HOUR = 3600;
 const DAY = 24 * HOUR;
-const CACHE_KEY = 'anime:calendar:anilist:v2';
+const CACHE_KEY = 'anime:calendar:anilist:v3';
 
 const query = `
   query Calendar($page: Int!, $from: Int!, $to: Int!) {
@@ -9,7 +9,7 @@ const query = `
       airingSchedules(airingAt_greater: $from, airingAt_lesser: $to, sort: TIME) {
         episode
         airingAt
-        media { idMal title { romaji english } }
+        media { idMal title { romaji english } coverImage { large } }
       }
     }
   }`;
@@ -56,7 +56,9 @@ async function retrieve(now, loadPage = requestPage) {
       const key = `${series}:${episode}`;
       const date = new Date(airingAt * 1000).toISOString();
       if (!episodes.has(key) || date < episodes.get(key).date) {
-        episodes.set(key, { malId, title, episode, date });
+        const entry = { malId, title, episode, date };
+        if (media.coverImage?.large) entry.cover = media.coverImage.large;
+        episodes.set(key, entry);
       }
     }
     if (!result.pageInfo.hasNextPage) {
