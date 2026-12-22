@@ -1,55 +1,7 @@
-import MyAnimeList from '@/model/providers/MyAnimeList';
-import Crunchyroll from '@/model/providers/Crunchyroll';
-import Netflix from '@/model/providers/Netflix';
-import AnimeID from '@/model/providers/AnimeID';
-import AnimeFLV from '@/model/providers/AnimeFLV';
-import jkAnime from '@/model/providers/jkAnime';
-import MonosChinos from '@/model/providers/MonosChinos';
-import AnimeFenix from '@/model/providers/AnimeFenix';
-import AnimeMovil2 from '@/model/providers/AnimeMovil2';
-import AnimeSuge from '@/model/providers/AnimeSuge';
-import Animepahe from '@/model/providers/Animepahe';
-import AnimeHeaven from '@/model/providers/AnimeHeaven';
-import Animeflix from '@/model/providers/Animeflix';
-import YugenAnime from '@/model/providers/YugenAnime';
-import { NineAnimeSync } from '@/model/providers/NineAnime';
-import { ZoroWithAPI } from '@/model/providers/Zoro';
-import { GogoanimeOfficial, GogoanimeAlt } from '@/model/providers/Gogoanime';
-import { FeelingDuckyES, FeelingDuckyEN, FeelingLuckyES, FeelingLuckyEN } from '@/model/providers/FeelingLucky';
-import { YouTubeES, YouTubeEN } from '@/model/providers/YouTube';
-
-import { i18n } from '@/boot/i18n';
+import { providers, restoreProviders } from '@/model/providers';
+import { browserLanguage, i18n, languagePacks } from '@/boot/i18n';
+import { is } from 'quasar';
 import { mapFields } from 'vuex-map-fields';
-
-// Alternatives: https://www.reddit.com/r/StreamingAnime/comments/wcn0rt/top_streaming_services_to_watch_anime/
-// TODO: AllAnime https://allanime.site/anime/ReooPAxPMsHM4KPMY/one-piece
-
-export const providers = Object.freeze([
-  { label: 'MyAnimeList', value: MyAnimeList },
-  { label: 'Crunchyroll', value: Crunchyroll },
-  { label: 'Netflix', value: Netflix },
-  { label: 'Voy a tener suerte', value: FeelingDuckyES },
-  { label: 'Google', value: FeelingLuckyES },
-  { label: 'AnimeFLV', value: AnimeFLV },
-  { label: 'AnimeFenix', value: AnimeFenix },
-  { label: 'AnimeID', value: AnimeID },
-  { label: 'jkanime', value: jkAnime },
-  { label: 'MonosChinos', value: MonosChinos },
-  { label: 'AnimeMovil', value: AnimeMovil2 },
-  { label: 'YouTube', value: YouTubeES },
-  { label: "I'm feeling ducky", value: FeelingDuckyEN },
-  { label: 'Google', value: FeelingLuckyEN },
-  { label: '9Anime', value: NineAnimeSync },
-  { label: 'Zoro', value: ZoroWithAPI },
-  { label: 'YugenAnime', value: YugenAnime },
-  { label: 'Gogoanime', value: GogoanimeOfficial },
-  { label: 'Gogoanime 2', value: GogoanimeAlt },
-  { label: 'AnimeSuge', value: AnimeSuge },
-  { label: 'animepahe', value: Animepahe },
-  { label: 'AnimeHeaven', value: AnimeHeaven },
-  { label: 'Animeflix', value: Animeflix },
-  { label: 'YouTube', value: YouTubeEN },
-]);
 
 function newConfig() {
   const genres = [
@@ -132,13 +84,14 @@ function newConfig() {
 const defaultConfig = newConfig();
 
 export const defaults = {
-  language: i18n.locale,
+  language: browserLanguage,
   username: '',
   status: 'watching',
   providersByLanguage: {
     es: providers[0],
     en: providers[0],
   },
+  providerOrder: {},
   providersByAnimeTitle: {},
   genreFilter: [],
   airingStatusFilter: defaultConfig.airingStatuses.map((status) => status.value),
@@ -148,64 +101,63 @@ export const defaults = {
   },
 };
 
+const settings = Object.keys(defaults);
+const providerSettings = ['providersByLanguage', 'providersByAnimeTitle'];
+
 export default {
   data() {
     return {
       config: defaultConfig,
-      isRecurringUser: !this.$q.localStorage.isEmpty(),
+      hasSavedSettings: false,
     };
   },
   computed: {
-    ...mapFields('store', Object.keys(defaults)),
+    ...mapFields('store', settings),
+    storageKeys() {
+      return [...settings, this.api.authKey];
+    },
   },
   created() {
-    // restore saved configuration
-    if (!this.isRecurrentUser) {
-      Object.keys(defaults).forEach((key) => {
-        if (this.$q.localStorage.has(key)) {
-          const value = this.$q.localStorage.getItem(key);
-
-          const getProvider = (label) => providers.find((provider) => provider.label === label) || providers[0];
-
-          // convert provider labels to provider objects
-          if (['providersByLanguage', 'providersByAnimeTitle'].includes(key)) {
-            Object.entries(value).forEach(([providerKey, providerLabel]) => {
-              value[providerKey] = getProvider(providerLabel);
-            });
-          }
-
-          if (value !== undefined && value !== null) {
-            this[key] = value;
-          }
-        }
-      });
+    const storage = this.$q.localStorage;
+    this.hasSavedSettings = this.storageKeys.some(storage.hasItem);
+    for (const key of settings) {
+      const value = storage.getItem(key);
+      if (value == null) continue;
+      if (providerSettings.includes(key)) {
+        this[key] = restoreProviders(value, key === 'providersByLanguage', this.language);
+      } else if (key !== 'language' || Object.hasOwn(languagePacks, value)) {
+        this[key] = value;
+      }
     }
 
-    // add watchers to save configuration
-    Object.keys(defaults).forEach((key) => {
-      if (['providersByLanguage', 'providersByAnimeTitle'].includes(key)) {
-        // save provider label only
-        this.$watch(
-          key,
-          (value) => {
-            const providerLabels = {};
-            Object.entries(value).forEach(([providerKey, provider]) => {
-              providerLabels[providerKey] = provider.label;
-            });
-            this.$q.localStorage.set(key, providerLabels);
-          },
-          { deep: true }
-        );
-      } else {
-        this.$watch(key, (value) => this.$q.localStorage.set(key, value), { deep: true });
-      }
-    });
+    for (const key of settings) {
+      this.$watch(key, (value) => {
+        // Resetting Vuex also runs these watchers. Keep defaults out of storage.
+        if (is.deepEqual(value, defaults[key])) {
+          storage.remove(key);
+        } else if (providerSettings.includes(key)) {
+          storage.set(key, Object.fromEntries(Object.entries(value).map(([id, provider]) => [id, provider.label])));
+        } else {
+          storage.set(key, value);
+        }
+        this.hasSavedSettings = this.storageKeys.some(storage.hasItem);
+      }, { deep: true });
+    }
+  },
+  methods: {
+    resetSettings() {
+      const storage = this.$q.localStorage;
+      for (const key of this.storageKeys) storage.remove(key);
+      // The new API instance reads the saved session when it is created.
+      this.$store.commit('store/clear');
+      this.hasSavedSettings = false;
+    },
   },
   watch: {
     language(locale) {
-      if (i18n.locale !== locale) {
-        i18n.locale = locale;
-        this.$q.lang.set(locale);
+      if (i18n.locale.value !== locale) {
+        i18n.locale.value = locale;
+        this.$q.lang.set(languagePacks[locale]);
         this.config = newConfig();
       }
     },
