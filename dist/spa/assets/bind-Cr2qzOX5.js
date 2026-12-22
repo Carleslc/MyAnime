@@ -1,0 +1,1 @@
+function e(e,t){let n={emits:[`update:modelValue`],props:{modelValue:{type:t,required:!0}},computed:{}};return n.computed[e]={get(){return this.modelValue},set(e){this.$emit(`update:modelValue`,e)}},n}export{e as t};
