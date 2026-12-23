@@ -117,9 +117,15 @@ $breakpoint-xxs-max: 349px;
   }
 }
 
-// The settings overlay reaches the viewport edge while Quasar locks the page.
+// Keep the scrollbar space behind the drawer without leaving a gap beside it.
 html.q-document--reserve-scrollbar:has(.q-drawer--mobile .settings-panel) {
   scrollbar-gutter: auto !important;
+
+  .q-header,
+  .q-page-container,
+  .q-footer {
+    margin-right: var(--scrollbar-width);
+  }
 }
 
 .q-drawer {

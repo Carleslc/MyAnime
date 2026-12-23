@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hHr lpR fFr">
+  <q-layout view="hHr lpR fFr" :style="{ '--scrollbar-width': scrollbarWidth + 'px' }">
     <q-header>
       <q-toolbar class="row justify-between items-center q-pa-md no-wrap">
         <div class="col-auto row items-center no-wrap" :style="hiddenIfSettings">
@@ -188,6 +188,7 @@
 
 <script>
 import { computed } from 'vue';
+import { scroll } from 'quasar';
 import { fabGithub } from '@quasar/extras/fontawesome-v7';
 import TooltipButton from '@/components/TooltipButton.vue';
 import config from '@/mixins/configuration';
@@ -208,6 +209,7 @@ export default {
   data() {
     return {
       fabGithub,
+      scrollbarWidth: scroll.getScrollbarWidth(),
       settings: false,
       info: false,
     };
