@@ -134,7 +134,8 @@
                 :disable="!filtersAvailable"
                 icon="movie_filter"
                 options-dense
-                and
+                empty-means-any
+                :reset-label="genreFilter.length && filtersAvailable ? $t('schedule.anyGenre') : undefined"
                 :options="config.genres"
                 class="q-pr-xs"
               />

@@ -27,14 +27,14 @@
         size="sm"
         :aria-label="resetLabel"
         @mousedown.prevent
-        @click.stop="selected = and ? [] : options.map(optValue)"
+        @click.stop="selected = emptyMeansAny ? [] : options.map(optValue)"
       />
     </template>
-    <template v-if="selected.length === allSelected" v-slot:selected>
-      {{ $t(allTag) }}
-    </template>
-    <template v-else v-slot:selected>
-      {{ options.filter(isSelected).map(label).join(', ') || $t('none') }}
+    <template #selected>
+      <span class="row no-wrap items-center full-width">
+        <span class="col ellipsis">{{ summary }}</span>
+        <span v-if="extra" class="q-ml-xs text-caption">+{{ extra }}</span>
+      </span>
     </template>
   </q-select>
 </template>
@@ -62,17 +62,22 @@ export default {
       type: String,
       default: '',
     },
-    and: {
+    emptyMeansAny: {
       type: Boolean,
       default: false,
     },
   },
   computed: {
     allSelected() {
-      return this.and ? 0 : this.options.length;
+      return this.selected.length === this.options.length || (this.emptyMeansAny && !this.selected.length);
     },
-    allTag() {
-      return this.and ? 'any' : 'all';
+    summary() {
+      if (this.allSelected) return this.$t(this.emptyMeansAny ? 'any' : 'all');
+      const first = this.options.find(this.isSelected);
+      return first ? this.label(first) : this.$t('none');
+    },
+    extra() {
+      return this.allSelected ? 0 : Math.max(0, this.selected.length - 1);
     },
   },
   methods: {

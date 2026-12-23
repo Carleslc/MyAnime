@@ -12,12 +12,12 @@
       @popup-hide="openFilter = null"
     />
     <status-select
-      v-if="genreFilter.length || openFilter === 'genre'"
+      v-if="hasGenreFilter || openFilter === 'genre'"
       v-model="genreFilter"
       icon="movie_filter"
       stack-label
       options-dense
-      and
+      empty-means-any
       :label="$t('genre')"
       :options="filterConfig.genres"
       :reset-label="$t('schedule.anyGenre')"
@@ -48,7 +48,7 @@ export default {
   data: () => ({ openFilter: null }),
   computed: {
     ...mapState('store', ['userFetched']),
-    ...mapGetters('store', ['hasFilters']),
+    ...mapGetters('store', ['hasFilters', 'hasGenreFilter']),
     ...mapFields('store', ['typeFilter', 'genreFilter']),
   },
 };
@@ -67,9 +67,6 @@ export default {
   }
   .q-field__control {
     border-radius: 10px;
-  }
-  .q-field__native {
-    overflow-wrap: anywhere;
   }
   @media (max-width: 540px) {
     &:has(.q-field) {
