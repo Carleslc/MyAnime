@@ -72,7 +72,7 @@ export const providers = Object.freeze([
   provider('Netflix', 'www.netflix.com', 'netflix.ico', search('search?q='), {
     resolve: (site) => /^https:\/\/www\.netflix\.com\/title\/\d+/.test(site?.url) && site.url,
   }),
-  provider('Prime Video', 'www.primevideo.com', 'primevideo.ico', search('search?phrase=')),
+  provider('Prime Video', 'www.primevideo.com', 'primevideo.png', search('search?phrase=')),
   provider('jkanime', 'jkanime.net', 'jkanime.ico', ({ title, episode }) => `${slug(title)}/${episode}/`, {
     language: 'es',
     offset: 5,
