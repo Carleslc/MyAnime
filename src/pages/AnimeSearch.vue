@@ -38,6 +38,7 @@
         <router-link
           v-for="anime in items"
           :key="anime.id"
+          draggable="false"
           :to="{ name: 'anime', params: { id: anime.id } }"
           class="search-result"
         >

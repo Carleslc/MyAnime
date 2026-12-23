@@ -1,5 +1,6 @@
 <template>
   <a
+    draggable="false"
     :href="href"
     target="_blank"
     rel="noopener"

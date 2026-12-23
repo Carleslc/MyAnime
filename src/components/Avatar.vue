@@ -1,13 +1,13 @@
 <template>
-  <a v-if="icon" :href="url" target="_blank">
+  <a v-if="icon" draggable="false" :href="url" target="_blank">
     <q-avatar v-if="icon" :size="size">
-      <img :src="picture" />
+      <img draggable="false" :src="picture" />
     </q-avatar>
   </a>
-  <q-item v-else v-ripple tag="a" :href="url" target="_blank">
+  <q-item v-else v-ripple tag="a" draggable="false" :href="url" target="_blank">
     <q-item-section avatar>
       <q-avatar :size="size">
-        <img :src="picture" />
+        <img draggable="false" :src="picture" />
       </q-avatar>
     </q-item-section>
     <q-item-section>

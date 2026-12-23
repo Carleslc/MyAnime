@@ -96,6 +96,7 @@
       color="white"
       text-color="primary"
       :aria-label="$t('catalogue.details', { title })"
+      draggable="false"
       :to="{ name: 'anime', params: { id: anime.id } }"
     >
       <q-tooltip

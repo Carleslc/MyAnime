@@ -10,6 +10,7 @@
         :label="$t($q.screen.width < 400 ? 'catalogue.translate' : 'catalogue.googleTranslate')"
         :aria-label="$t('catalogue.googleTranslate')"
         :title="$t('catalogue.googleTranslate')"
+        draggable="false"
         :href="googleUrl"
         target="_blank"
         rel="noopener noreferrer"

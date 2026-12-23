@@ -32,6 +32,7 @@
           label="MyAnimeList"
           target="_blank"
           rel="noopener"
+          draggable="false"
           :href="'https://myanimelist.net/anime/season/' + season.year + '/' + season.name"
         />
       </template>
@@ -65,6 +66,7 @@
           <router-link
             v-for="anime in entries"
             :key="anime.id"
+            draggable="false"
             :to="{ name: 'anime', params: { id: anime.id } }"
             :title="$t('catalogue.details', { title: title(anime) })"
             class="airing-card"

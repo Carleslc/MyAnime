@@ -24,7 +24,7 @@
           @click="play"
         >
           <span>{{ $t('catalogue.play', { n: nextEpisode }) }}</span>
-          <img :src="provider.value.icon" alt="" width="22" height="22" />
+          <img draggable="false" :src="provider.value.icon" alt="" width="22" height="22" />
         </tooltip-button>
         <q-btn
           flat
@@ -32,6 +32,7 @@
           color="white"
           no-caps
           icon-right="open_in_new"
+          draggable="false"
           :href="api.animeUrl(anime)"
           target="_blank"
           rel="noopener"
@@ -199,6 +200,7 @@
           <router-link
             v-for="{ node, relation_type } in relations"
             :key="node.id"
+            draggable="false"
             :to="{ name: 'anime', params: { id: node.id } }"
             class="related-season row no-wrap items-center"
           >

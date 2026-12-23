@@ -5,7 +5,7 @@
     @focusin="dismissed = false"
     @click="dismissed = true"
   >
-    <q-btn v-bind="$attrs" :aria-describedby="dismissed ? undefined : tipId">
+    <q-btn draggable="false" @dragstart.prevent v-bind="$attrs" :aria-describedby="dismissed ? undefined : tipId">
       <slot />
     </q-btn>
     <div

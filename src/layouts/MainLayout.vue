@@ -176,6 +176,7 @@
         color="accent"
         type="a"
         :icon="fabGithub"
+        draggable="false"
         href="https://github.com/Carleslc/MyAnime"
         aria-label="GitHub"
         target="_blank"

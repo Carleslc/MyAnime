@@ -46,6 +46,7 @@
             no-caps
             icon-right="open_in_new"
             :label="$t('schedule.external')"
+            draggable="false"
             href="https://anichart.net/airing"
             target="_blank"
             rel="noopener"
@@ -97,6 +98,7 @@
           <router-link
             v-for="entry in episodes"
             :key="entry.key"
+            draggable="false"
             :to="entry.to"
             :title="$t(entry.to.name === 'anime' ? 'catalogue.details' : 'schedule.search', { title: entry.title })"
             class="airing-card"

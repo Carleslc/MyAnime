@@ -6,7 +6,7 @@
     :tag="isLink ? 'a' : 'span'"
     :href="isLink ? href : undefined"
     :target="isLink ? target : undefined"
-    :draggable="isLink ? false : undefined"
+    draggable="false"
     class="non-selectable"
     :class="{ 'icon-only': icon && !label }"
     @click="$emit('click')"

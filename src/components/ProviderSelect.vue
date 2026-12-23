@@ -17,7 +17,7 @@
     <template v-slot:prepend>
       <q-icon v-if="icon" name="cast" />
       <q-avatar v-else rounded size="sm">
-        <img :src="provider.value.icon" :alt="provider.label" />
+        <img draggable="false" :src="provider.value.icon" :alt="provider.label" />
       </q-avatar>
       <q-tooltip v-if="tooltip" transition-show="fade" transition-hide="fade">
         <div v-html="help" />
@@ -32,7 +32,7 @@
       >
         <q-item-section avatar>
           <q-avatar rounded size="sm">
-            <img :src="scope.opt.value.icon" alt="" />
+            <img draggable="false" :src="scope.opt.value.icon" alt="" />
           </q-avatar>
         </q-item-section>
         <q-item-section>
@@ -46,7 +46,7 @@
     <template v-if="provider && icon" v-slot:after>
       <tooltip-button flat dense :href="providerUrl" target="_blank" :tooltip="provider.label" below :align-end="alignTooltipEnd">
         <q-avatar rounded size="sm">
-          <img :src="provider.value.icon" :alt="provider.label" />
+          <img draggable="false" :src="provider.value.icon" :alt="provider.label" />
         </q-avatar>
       </tooltip-button>
     </template>
