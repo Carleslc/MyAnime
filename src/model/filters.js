@@ -11,8 +11,14 @@ export function normalizeType(type) {
   return type || 'unknown';
 }
 
-export function matchesFilters({ typeFilter, genreFilter }, anime) {
+export function hasGenreFilter({ genreFilter }) {
+  return genreFilter.length > 0 && genreFilter.length < genreKeys.size;
+}
+
+export function matchesFilters(filters, anime) {
+  const { typeFilter, genreFilter } = filters;
   const type = normalizeType(anime.media_type || anime.type);
   if (!typeFilter.includes(type) && typeFilter.length !== animeTypes.length) return false;
-  return genreFilter.every((genre) => anime.genres?.some((item) => (item.name || item).toLowerCase() === genre));
+  if (!hasGenreFilter(filters)) return true;
+  return Boolean(anime.genres?.some((item) => genreFilter.includes((item.name || item).toLowerCase())));
 }

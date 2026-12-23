@@ -36,7 +36,7 @@ Sign in to set **My list** to Watching, On Hold, Plan to Watch, Completed or Dro
 
 - Cover images and links for the series in which you are interested.
 - Easy access to your next episodes of MyAnimeList lists Watching, On Hold and Plan to Watch, with several providers for streaming to choose.
-- Filter your tracking lists by episode availability. In **Settings**, choose types (TV, Movie, Special, OVA, ONA, Music, PV, CM) and genres for both your lists and the calendar. A title must match one of the selected types and all selected genres.
+- Filter your tracking lists by episode availability. In **Settings**, choose types (TV, Movie, Special, OVA, ONA, Music, PV, CM) and genres for both your lists and the calendar. A title must match one of the selected types and at least one selected genre. Selecting all genres or clearing the genre filter shows every genre.
 - Some series have title synonyms, choose between original or alternative title in the settings of the anime.
 - Update your watched episodes in your MyAnimeList profile directly within this page.
 

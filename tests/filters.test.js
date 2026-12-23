@@ -11,16 +11,25 @@ it('keeps the same type order and translated genre choices regardless of season'
   expect(genreKeys.get('sci-fi')).toBe('scifi');
 });
 
-it('matches every selected genre and any selected type across data sources', () => {
+it('matches any selected genre and any selected type across data sources', () => {
   const filters = { typeFilter: ['special', 'tv'], genreFilter: ['action', 'sci-fi'] };
   expect(matchesFilters(filters, { type: 'tv', genres: ['action', 'sci-fi'] })).toBe(true);
   expect(matchesFilters(filters, { type: 'tv_short', genres: ['Action', 'Sci-Fi'] })).toBe(true);
   const anime = { media_type: 'tv_special', genres: [{ name: 'Action' }, { name: 'Sci-Fi' }] };
   expect(matchesFilters(filters, anime)).toBe(true);
   expect(matchesFilters(filters, { ...anime, media_type: 'music' })).toBe(false);
-  expect(matchesFilters(filters, { ...anime, genres: [{ name: 'Action' }] })).toBe(false);
+  expect(matchesFilters(filters, { ...anime, genres: [{ name: 'Action' }] })).toBe(true);
+  expect(matchesFilters(filters, { ...anime, genres: ['Adventure'] })).toBe(false);
+  expect(matchesFilters(filters, { type: 'tv' })).toBe(false);
   expect(matchesFilters({ typeFilter: animeTypes, genreFilter: [] }, {})).toBe(true);
   expect(matchesFilters({ typeFilter: [], genreFilter: [] }, anime)).toBe(false);
+});
+
+it('accepts broad selections and treats all genres as unrestricted even without metadata', () => {
+  const all = [...genreKeys.keys()];
+  const filters = { typeFilter: animeTypes, genreFilter: all.filter((genre) => genre !== 'hentai') };
+  expect(matchesFilters(filters, { genres: ['Drama'] })).toBe(true);
+  expect(matchesFilters({ ...filters, genreFilter: all }, {})).toBe(true);
 });
 
 it('uses MAL metadata for tracked or seasonal anime, then falls back to AniList', () => {
