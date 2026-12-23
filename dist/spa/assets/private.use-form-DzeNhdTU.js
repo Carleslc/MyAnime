@@ -1,0 +1,1 @@
+import{Xt as e}from"./index-DIM0J4xJ.js";var t={name:String};function n(t){return(n,r,i)=>{n[r](e(`input`,{class:`hidden`+(i||``),...t===void 0?void 0:t()}))}}function r(e){return()=>e.name||e.for}export{r as n,t as r,n as t};

@@ -1,0 +1,1 @@
+import{Ht as e,M as t,Ut as n,k as r,ln as i}from"./index-DIM0J4xJ.js";var a=r({name:`Back`,computed:{home(){return this.$route.path===`/`}},methods:{back(){this.$router.go(-1)}}},[[`render`,function(r,a,o,s,c,l){return l.home?n(``,!0):(i(),e(t,{key:0,round:``,flat:``,icon:`arrow_back`,onClick:a[0]||=e=>l.back()}))}]]);export{a as default};

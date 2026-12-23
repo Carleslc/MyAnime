@@ -1,0 +1,1 @@
+import{Jt as e,R as t,an as n,bn as r,rn as i}from"./index-DIM0J4xJ.js";function a(){let a=r(!1),o=null,s=e();function c(){o!==null&&(clearTimeout(o),o=null,a.value=!1)}return s!==null&&(n(c),i(c)),{isTimeoutPending:a,removeTimeout:c,registerTimeout(e,n){s!==null&&t(s)||(c(),a.value=!0,o=setTimeout(()=>{o=null,a.value=!1,e()},n))}}}export{a as t};

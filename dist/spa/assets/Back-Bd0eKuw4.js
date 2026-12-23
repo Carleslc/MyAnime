@@ -1,1 +1,0 @@
-import{D as e,Lt as t,Rt as n,in as r,w as i}from"./index-BYvjKC9q.js";var a=i({name:`Back`,computed:{home(){return this.$route.path===`/`}},methods:{back(){this.$router.go(-1)}}},[[`render`,function(i,a,o,s,c,l){return l.home?n(``,!0):(r(),t(e,{key:0,round:``,flat:``,icon:`arrow_back`,onClick:a[0]||=e=>l.back()}))}]]);export{a as default};

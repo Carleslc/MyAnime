@@ -1,0 +1,1 @@
+.calendar-filters{gap:8px 12px;max-width:100%;margin-left:auto}.calendar-filters .q-field{flex:230px;width:260px;min-width:0;max-width:100%}.calendar-filters .q-field__control{border-radius:10px}@media (width<=540px){.calendar-filters:has(.q-field){width:100%}}

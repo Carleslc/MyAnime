@@ -1,1 +1,0 @@
-import{F as e,Ft as t,Gt as n,P as r,St as i,X as a}from"./index-BYvjKC9q.js";var o=i({name:`QCardActions`,props:{...e,vertical:Boolean},setup(e,{slots:i}){let o=r(e),s=t(()=>`q-card__actions ${o()} q-card__actions--${e.vertical?`vert column`:`horiz row`}`);return()=>n(`div`,{class:s.value},a(i.default))}});export{o as t};
