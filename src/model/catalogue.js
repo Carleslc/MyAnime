@@ -47,8 +47,8 @@ export function animeFacts(anime, translate, language) {
   const facts = {
     format: formatType(anime.media_type, translate),
     episodeCount: !single && anime.num_episodes,
-    [single ? 'duration' : 'episodeDuration']: duration,
     dates: dates.map((date) => formatDate(date, language)).join(' – '),
+    [single ? 'duration' : 'episodeDuration']: duration,
     studios: anime.studios?.map((studio) => studio.name).join(', '),
   };
   return Object.fromEntries(Object.entries(facts).filter(([, value]) => value));

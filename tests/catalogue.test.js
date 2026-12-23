@@ -24,7 +24,9 @@ it('preserves episode counts, lengths and distinct broadcast dates on series', (
   const series = {
     ...anime, media_type: 'tv', start_date: '2026-10-07', end_date: '2026-12-30', average_episode_duration: 1440,
   };
-  expect(animeFacts(series, (key) => key, 'es')).toEqual({
+  const facts = animeFacts(series, (key) => key, 'es');
+  expect(Object.keys(facts)).toEqual(['format', 'episodeCount', 'dates', 'episodeDuration']);
+  expect(facts).toEqual({
     format: 'TV',
     episodeCount: 12,
     episodeDuration: '24 min',
