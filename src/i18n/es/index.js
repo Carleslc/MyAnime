@@ -69,6 +69,7 @@ export default {
     failed: 'No se han podido cargar los datos de MyAnimeList.',
     retry: 'Reintentar',
     back: 'Volver',
+    unknownFormat: 'Por confirmar',
     format: 'Formato',
     episodeCount: 'Episodios',
     episodeDuration: 'Duración por episodio',

@@ -31,6 +31,7 @@ export function statusKey(status) {
 }
 
 export function formatType(type, translate) {
+  if (type === 'unknown') return translate('catalogue.unknownFormat');
   if (type === 'tv_special') return translate('special') + ' TV';
   if (['movie', 'special', 'music'].includes(type)) return translate(type);
   return type?.replaceAll('_', ' ').toUpperCase();

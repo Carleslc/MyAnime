@@ -1,4 +1,6 @@
 import { expect, it, vi } from 'vitest';
+import es from '@/i18n/es';
+import en from '@/i18n/en';
 import { MyAnimeList } from '@/api/MyAnimeList';
 import { animeFacts, listChanges, relatedSeasons, validProgress } from '@/model/catalogue';
 import actions from '@/store/store/actions';
@@ -9,6 +11,14 @@ vi.mock('@/boot/i18n', () => ({ browserLanguage: 'en', i18n: { locale: { value: 
 
 const today = '2026-12-21';
 const anime = { id: 21, title: 'One Piece', num_episodes: 12 };
+
+it.each([
+  [es, 'Por confirmar'],
+  [en, 'To be announced'],
+])('localizes a pending format from MAL', (messages, label) => {
+  const translate = (key) => messages.catalogue[key.split('.')[1]];
+  expect(animeFacts({ id: 65513, media_type: 'unknown' }, translate).format).toBe(label);
+});
 
 it.each(['movie', 'ova', 'special'])('shows a single date and no episode count for a one-off %s', (media_type) => {
   const release = {
