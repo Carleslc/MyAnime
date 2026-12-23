@@ -30,7 +30,7 @@
           >
             {{ $t('settings') }}
           </q-tooltip>
-          <q-menu :offset="[0, 5]" class="z-max">
+          <q-menu :offset="[0, 5]">
             <anime-settings :anime="anime" />
           </q-menu>
         </q-btn>
