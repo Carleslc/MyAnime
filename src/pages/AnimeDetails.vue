@@ -75,6 +75,9 @@
               <time v-if="broadcast" :datetime="broadcastDatetime">{{ broadcastDate }}</time>
               <q-spinner-dots v-else-if="checkingCalendar" />
               <div v-else>{{ $t('catalogue.unconfirmed') }}</div>
+              <div v-if="providerTime" class="text-caption">
+                {{ $t('catalogue.providerEstimate', { provider: provider.label }) }} {{ providerTime }}
+              </div>
               <div v-if="broadcast?.estimated" class="text-caption muted">{{ $t('catalogue.estimate') }}</div>
             </div>
             <div v-if="broadcastTime" class="airing-clock">
@@ -294,6 +297,12 @@ export default {
         year: { year: 'numeric' },
       };
       return this.broadcast.date.setLocale(this.language).toLocaleString(formats[this.broadcast.precision]);
+    },
+    providerTime() {
+      if (!this.broadcastTime || !this.provider.value.offset) return '';
+      const release = this.broadcast.date.plus({ hours: this.provider.value.offset }).setLocale(this.language);
+      const format = release.hasSame(this.broadcast.date, 'day') ? DateTime.TIME_SIMPLE : DateTime.DATETIME_MED;
+      return release.toLocaleString(format);
     },
     broadcastTime() {
       if (this.broadcast?.precision !== 'time') return '';

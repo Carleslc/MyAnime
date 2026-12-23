@@ -65,6 +65,9 @@
             class="row justify-center full-width"
             :class="`q-mb-${isSmallElement ? 'sm' : 'md'}`"
           >
+            <span v-if="provider.offset && nextEpisodeAiringDate?.precision === 'time'" class="text-caption">
+              {{ $t('catalogue.providerEstimate', { provider: selectedProvider.label }) }}
+            </span>
             <h2 class="full-width fit-text"><q-icon name="schedule" class="q-mr-xs" /> {{ formattedAiringDate }}</h2>
           </div>
           <q-chip
@@ -135,8 +138,11 @@ export default {
   computed: {
     ...mapGetters('store', ['providerByAnimeTitle', 'titleByAnimeId', 'matchesFilters']),
     ...mapState('store', ['airingStatusFilter', 'calendar', 'now', 'language']),
+    selectedProvider() {
+      return this.providerByAnimeTitle(this.title);
+    },
     provider() {
-      return this.providerByAnimeTitle(this.title).value;
+      return this.selectedProvider.value;
     },
     title() {
       return this.titleByAnimeId(this.anime.id) || this.anime.title;

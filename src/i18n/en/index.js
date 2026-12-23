@@ -64,6 +64,7 @@ export default {
     scheduled: 'Episode {n}',
     estimate: 'Estimated schedule',
     unconfirmed: 'Date to be announced',
+    providerEstimate: '{provider} (estimated)',
     localTime: 'Local time',
     failed: 'Could not load data from MyAnimeList.',
     retry: 'Retry',

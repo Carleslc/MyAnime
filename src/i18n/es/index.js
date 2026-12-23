@@ -64,6 +64,7 @@ export default {
     scheduled: 'Episodio {n}',
     estimate: 'Horario estimado',
     unconfirmed: 'Fecha por confirmar',
+    providerEstimate: '{provider} (aprox.)',
     localTime: 'Hora local',
     failed: 'No se han podido cargar los datos de MyAnimeList.',
     retry: 'Reintentar',
