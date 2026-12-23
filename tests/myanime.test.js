@@ -331,3 +331,8 @@ it('uses a same-provider link or a search when a MALSync entry is obsolete', asy
   expect(openURL).toHaveBeenLastCalledWith('https://animepahe.pw/a/4');
   lookup.mockRestore();
 });
+
+it('does not use a separately numbered arc as evidence for its parent series', () => {
+  const entry = { malId: null, seriesMalId: 41409, title: 'Arc', episode: 437, date: '2026-12-27T02:00:00Z' };
+  expect(Object.keys(indexCalendar([entry]))).toEqual([]);
+});

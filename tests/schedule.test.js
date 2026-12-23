@@ -63,3 +63,11 @@ it('matches tracking status by ID and uses exact titles only for unlinked broadc
   expect(lookup({ malId: null, title: 'Alias' }).status).toBe('on_hold');
   expect(lookup({ malId: 42, title: 'Alias' }).status).toBeUndefined();
 });
+
+it('opens the parent MAL series for a separately numbered arc and preserves the arc title', () => {
+  const lookup = scheduleLinks({ watching: [{ id: 41409, title: 'Wushen Zhuzai', status: 'watching' }] }, () => null);
+  const title = 'Wushen Zhuzai: Da Wei Pian';
+  expect(lookup({ malId: null, seriesMalId: 41409, title })).toMatchObject({
+    title, status: 'watching', to: { name: 'anime', params: { id: 41409 } },
+  });
+});

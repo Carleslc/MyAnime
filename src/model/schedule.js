@@ -31,9 +31,10 @@ export function scheduleLinks(lists, titleById, seasonItems = []) {
   }
 
   return (entry) => {
-    const anime = entry.malId ? byId.get(entry.malId) : byTitle.get(entry.title);
-    const id = entry.malId || anime?.id;
-    const title = (id && titleById(id)) || anime?.title || entry.title;
+    const linkedId = entry.malId || entry.seriesMalId;
+    const anime = linkedId ? byId.get(linkedId) : byTitle.get(entry.title);
+    const id = linkedId || anime?.id;
+    const title = (id && titleById(id)) || (entry.seriesMalId ? entry.title : anime?.title) || entry.title;
     return {
       title,
       type: anime?.type || season.get(id)?.media_type || entry.type,

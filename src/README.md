@@ -44,7 +44,7 @@ The frontend route `/airing` shows seven days starting today in the viewer's tim
 
 The **Seasons** view uses `/airing?season=2027-winter`. Both views support `mine=1` for tracking lists and share the type and genre filters saved in Settings. MyAnime requests the selected season from the MyAnimeList catalogue, independently of the weekly API. The four available seasons start with the current quarter in Japan. The app caches seasonal results in memory for an hour and clears them when switching users.
 
-`GET /calendar` returns one entry per MyAnimeList ID and episode with optional `cover`, `type` and `genres` fields. Weekly filters prefer MyAnimeList metadata from tracking lists and seasonal results, with AniList as a fallback. When AniList has no MyAnimeList link, the entry has `malId: null` and is grouped by title and episode. MyAnime matches the ID first. For unlinked entries only, it checks exact titles in order of preference, starting with the user's per-series selection, then the main title, English title, Japanese title and synonyms from MyAnimeList.
+`GET /calendar` returns one entry per MyAnimeList ID and episode with optional `cover`, `type` and `genres` fields. Weekly filters prefer MyAnimeList metadata from tracking lists and seasonal results, with AniList as a fallback. If AniList lacks a MyAnimeList link, the backend looks for a unique catalogue match. Unresolved entries keep `malId: null`. A `seriesMalId` links to the parent series without applying the arc’s episode numbering to it. MyAnime matches the ID first. For unlinked entries only, it checks exact titles in order of preference, starting with the user's per-series selection, then the main title, English title, Japanese title and synonyms from MyAnimeList.
 
 ```json
 {

@@ -109,3 +109,35 @@ test('includes filtering metadata even without a MAL ID', async () => {
   assert.equal(result.airingAnimes[0].type, 'tv_short');
   assert.deepEqual(result.airingAnimes[0].genres, media.genres);
 });
+
+test('resolves a missing ID once per series and respects native titles, seasons and year', async () => {
+  const media = { id: 700, idMal: null, title: { romaji: 'Show Season 4' }, startDate: { year: 2026 } };
+  let searches = 0;
+  const result = await retrieve(
+    now,
+    async () => page([{ ...row, media }, { ...row, media, episode: 4 }, row]),
+    async () => {
+      searches++;
+      return [
+        { id: 10, title: 'Show 3rd Season' },
+        { id: 11, title: 'Show: 4th Season', start_date: '2021' },
+        { id: 12, title: 'Show: 4th Season', start_date: '2026-04-01' },
+      ];
+    },
+  );
+  assert.equal(searches, 1);
+  assert.deepEqual(result.airingAnimes.map((entry) => entry.malId), [12, 12, 42]);
+});
+
+test('keeps ambiguous and unavailable matches unlinked and separates arc numbering', async () => {
+  const rows = [1, 2, 155723, 3].map((id) => ({
+    ...row, media: { id, idMal: null, title: { romaji: 'Title ' + id, native: '作品' } },
+  }));
+  const result = await retrieve(now, async () => page(rows), async ({ id }) => {
+    if (id === 2) throw new Error('offline');
+    if (id === 3) return [{ id: 9, title: 'MAL', alternative_titles: { ja: '作品' } }];
+    return [{ id: 4, title: 'Title 1' }, { id: 5, title: 'Title 1' }];
+  });
+  assert.deepEqual(result.airingAnimes.map((entry) => entry.malId), [null, null, null, 9]);
+  assert.equal(result.airingAnimes[2].seriesMalId, 41409);
+});

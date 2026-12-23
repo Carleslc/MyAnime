@@ -1,3 +1,4 @@
+import { client } from '../../backend/mal.json';
 import { normalizeType } from '@/model/filters';
 import { DateTime } from 'luxon';
 import { i18n } from '@/boot/i18n';
@@ -43,8 +44,6 @@ function parseAnimes(animes) {
     return new Anime(fields);
   });
 }
-
-const client = '6114d00ca681b7701d1e15fe11a4987e';
 
 export class MyAnimeList extends API {
   constructor() {

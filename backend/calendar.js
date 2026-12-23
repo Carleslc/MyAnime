@@ -1,6 +1,8 @@
+const { resolveMissingIds } = require('./malLinks');
+
 const HOUR = 3600;
 const DAY = 24 * HOUR;
-const CACHE_KEY = 'anime:calendar:anilist:v5';
+const CACHE_KEY = 'anime:calendar:anilist:v6';
 
 const query = `
   query Calendar($page: Int!, $from: Int!, $to: Int!) {
@@ -9,7 +11,11 @@ const query = `
       airingSchedules(airingAt_greater: $from, airingAt_lesser: $to, sort: TIME) {
         episode
         airingAt
-        media { idMal format genres title { romaji english } coverImage { large } }
+        media {
+          id idMal isAdult format genres startDate { year }
+          title { romaji english native }
+          coverImage { large }
+        }
       }
     }
   }`;
@@ -27,11 +33,12 @@ async function requestPage(variables) {
   return data?.Page;
 }
 
-async function retrieve(now, loadPage = requestPage) {
+async function retrieve(now, loadPage = requestPage, search) {
   // Keep the previous week as evidence of released episodes across a skipped broadcast.
   const from = now - 8 * DAY;
   const to = now + 8 * DAY;
   const episodes = new Map();
+  const unlinked = new Map();
   for (let page = 1; page <= 25; page += 1) {
     const result = await loadPage({ page, from, to });
     if (!Array.isArray(result?.airingSchedules) || typeof result.pageInfo?.hasNextPage !== 'boolean') {
@@ -52,20 +59,23 @@ async function retrieve(now, loadPage = requestPage) {
         continue;
       }
 
-      const series = malId === null ? `title:${title}` : `mal:${malId}`;
+      const series = malId === null ? `title:${media.id || title}` : `mal:${malId}`;
       const key = `${series}:${episode}`;
       const date = new Date(airingAt * 1000).toISOString();
       if (!episodes.has(key) || date < episodes.get(key).date) {
         const entry = { malId, title, episode, date };
+        if (!malId && media.id) entry.aniListId = media.id;
         if (media.format) entry.type = media.format.toLowerCase();
         if (Array.isArray(media.genres)) entry.genres = media.genres;
         if (media.coverImage?.large) entry.cover = media.coverImage.large;
         episodes.set(key, entry);
+        if (!malId && media.id) unlinked.set(media.id, media);
       }
     }
     if (!result.pageInfo.hasNextPage) {
       const airingAnimes = [...episodes.values()].sort((a, b) => a.date.localeCompare(b.date));
       if (!airingAnimes.length) throw new Error('Empty AniList calendar');
+      await resolveMissingIds(airingAnimes, unlinked, search);
       return { airingAnimes };
     }
   }
