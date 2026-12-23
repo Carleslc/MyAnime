@@ -52,7 +52,7 @@ Choose **Seasons** to browse the current season and the next three on MyAnimeLis
 
 The MyAnime server gets airing times and covers from [AniList](https://anilist.co/). MyAnime matches series by MyAnimeList ID and displays your preferred title. For episodes without an ID, the calendar checks the selected title, main title, English and Japanese titles, and synonyms in your loaded lists. If it cannot identify a single match, the card opens a title search. If the schedule cannot refresh, you can retry or open [AniChart](https://anichart.net/airing). The last available schedule stays visible while you browse.
 
-Anime details show the next scheduled broadcast or the first episode of an upcoming series, independently of your progress. Weekly estimates from MyAnimeList are labelled as estimates. Some providers include an estimated publication delay. The actual release can vary by region and subtitle availability.
+Anime details show the next scheduled broadcast or the first episode of an upcoming series, independently of your progress. When a series skips a week, MyAnime waits for a new schedule. An estimated time from MyAnimeList is only used for a dated premiere. Some providers include an estimated publication delay. The actual release can vary by region and subtitle availability.
 
 ## Providers and search tools
 

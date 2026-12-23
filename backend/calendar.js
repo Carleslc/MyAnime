@@ -1,6 +1,6 @@
 const HOUR = 3600;
 const DAY = 24 * HOUR;
-const CACHE_KEY = 'anime:calendar:anilist:v4';
+const CACHE_KEY = 'anime:calendar:anilist:v5';
 
 const query = `
   query Calendar($page: Int!, $from: Int!, $to: Int!) {
@@ -28,8 +28,8 @@ async function requestPage(variables) {
 }
 
 async function retrieve(now, loadPage = requestPage) {
-  // Include yesterday for time zones and delayed releases, plus the next full week.
-  const from = now - DAY;
+  // Keep the previous week as evidence of released episodes across a skipped broadcast.
+  const from = now - 8 * DAY;
   const to = now + 8 * DAY;
   const episodes = new Map();
   for (let page = 1; page <= 25; page += 1) {

@@ -230,12 +230,27 @@ it('prefers the selected title among unlinked shows but never overrides a matchi
   expect(findAiring(anime, calendar, 0, 'Selected').date.toUTC().hour).toBe(13);
 });
 
-it('keeps Japan broadcast time across the daylight saving transition in Spain', () => {
+it('uses the Japanese premiere time across the daylight saving transition in Spain', () => {
   Settings.defaultZone = 'Europe/Madrid';
-  const anime = series({ startDate: '2026-03-23', broadcast: { weekday: 'monday', time: '00:30' } });
-  expect(findAiring(anime, {}, 0).date.toISO()).toBe('2026-03-22T16:30:00.000+01:00');
-  anime.lastWatchedEpisode = 1;
-  expect(findAiring(anime, {}, 0).date.toISO()).toBe('2026-03-29T17:30:00.000+02:00');
+  const broadcast = { weekday: 'monday', time: '00:30' };
+  const premiere = (startDate) => series({ startDate, broadcast, airingStatus: 'not yet aired' });
+  expect(findAiring(premiere('2026-03-23'), {}, 0).date.toISO()).toBe('2026-03-22T16:30:00.000+01:00');
+  expect(findAiring(premiere('2026-03-30'), {}, 0).date.toISO()).toBe('2026-03-29T17:30:00.000+02:00');
+});
+
+it('does not count uninterrupted weeks since 1999 to decide if One Piece is available', () => {
+  const anime = series({
+    startDate: '1999-10-20',
+    airingStatus: 'currently airing',
+    broadcast: { weekday: 'sunday', time: '23:15' },
+    totalEpisodes: undefined,
+    lastWatchedEpisode: 1180,
+  });
+  expect(findAiring(anime, {}, 0)).toBeNull();
+  const calendar = { 'mal:21': { 1180: '2026-09-27T14:16:00Z' } };
+  expect(findAiring(anime, calendar, 0)).toBeNull();
+  anime.lastWatchedEpisode = 1178;
+  expect(findAiring(anime, calendar, 0)).toEqual({ aired: true });
 });
 
 it('orders providers per language without changing selections or the catalogue', () => {

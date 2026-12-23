@@ -42,13 +42,11 @@ it.each([
   expect(slot).toMatchObject({ number: 1, precision });
 });
 
-it('labels weekly broadcast estimates and handles Japan crossing midnight', () => {
+it('only uses a recurring time to refine a dated premiere across midnight in Japan', () => {
   Settings.defaultZone = 'Europe/Madrid';
   const broadcast = { day_of_the_week: 'tuesday', start_time: '00:30' };
   const result = nextBroadcast({ ...anime, broadcast }, {}, '', now);
-  expect(result.date.toISO()).toBe('2026-12-21T16:30:00.000+01:00');
-  expect(result.estimated).toBe(true);
-  expect(result.number).toBeUndefined();
+  expect(result).toBeNull();
   const first = nextBroadcast({ ...upcoming, start_date: '2027-01-05', broadcast }, {}, '', now);
   expect(first.date.toISO()).toBe('2027-01-04T16:30:00.000+01:00');
   expect(first.estimated).toBe(true);

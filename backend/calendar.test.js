@@ -25,7 +25,7 @@ test('paginates one fixed window and keeps the earliest airing per MAL ID and ep
   });
   assert.equal(calls.length, 2);
   assert.deepEqual(calls[1], { ...calls[0], page: 2 });
-  assert.ok(calls[0].from < now && calls[0].to > now + 7 * 86400);
+  assert.ok(calls[0].from < now - 7 * 86400 && calls[0].to > now + 7 * 86400);
   assert.deepEqual(result.airingAnimes, [
     { malId: 42, title: 'Series', episode: 3, date: '2026-12-21T11:00:00.000Z' },
     { malId: 22, title: 'Series', episode: 3, date: '2026-12-21T11:00:00.000Z' },

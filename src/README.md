@@ -54,7 +54,7 @@ The **Seasons** view uses `/airing?season=2027-winter`. Both views support `mine
 }
 ```
 
-The API requests a rolling window from AniList covering the last 24 hours and the next eight days. It refreshes on demand after one hour, shares simultaneous requests and can serve the previous result for up to 24 hours during an outage. With no usable result it returns HTTP 503. The app can still use the Japanese broadcast schedule from MyAnimeList for estimates.
+The API requests a rolling window from AniList covering the previous and next eight days. It refreshes on demand after one hour, shares simultaneous requests and can serve the previous result for up to 24 hours during an outage. With no usable result it returns HTTP 503. The app can use the Japanese broadcast time for a dated premiere. It never counts weeks since the premiere to infer which episodes have aired.
 
 ## Providers
 

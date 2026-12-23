@@ -32,24 +32,18 @@ export function findAiring(anime, calendar, offset, selectedTitle) {
     }
   }
 
-  if (!anime.airingDate) return null;
+  // The recurring MAL slot says nothing about skipped weeks or season breaks.
+  if (anime.nextEpisode !== 1 || anime.airingStatus !== 'not yet aired' || !anime.airingDate) return null;
   const { broadcast, airingDatePrecision: precision } = anime;
-  if (broadcast?.weekday && precision === 'day') {
-    // Calculate weekly broadcasts in Japan before converting to the viewer's time zone.
+  if (precision === 'day' && broadcast?.weekday && broadcast.time) {
     const premiere = anime.airingDate.setZone('Asia/Tokyo');
     const slot = broadcastSlot(broadcast.weekday, broadcast.time);
-    if (slot.isValid) {
-      const first = premiere
-        .plus({ days: (slot.weekday - premiere.weekday + 7) % 7 })
-        .set({ hour: slot.hour, minute: slot.minute });
-      const date = first.plus({ weeks: anime.nextEpisode - 1, hours: offset }).toLocal();
-      return { date, precision: broadcast.time ? 'time' : 'day' };
+    if (slot.isValid && slot.weekday === premiere.weekday) {
+      const date = premiere.set({ hour: slot.hour, minute: slot.minute }).plus({ hours: offset }).toLocal();
+      return { date, precision: 'time' };
     }
   }
-  if (anime.nextEpisode === 1 && anime.airingStatus === 'not yet aired') {
-    return { date: anime.airingDate, precision };
-  }
-  return null;
+  return { date: anime.airingDate, precision };
 }
 
 // Details show the next broadcast, independently of the viewer's episode count.
@@ -71,28 +65,17 @@ export function nextBroadcast(anime, calendar, selectedTitle, now) {
     .sort((a, b) => a.date - b.date)[0];
   if (next) return { ...next, precision: 'time' };
 
+  if (!premiere) return null;
   const japan = DateTime.fromMillis(now, { zone: 'Asia/Tokyo' });
   const start = DateTime.fromISO(anime.start_date, { zone: 'Asia/Tokyo' });
+  if (!start.isValid) return null;
+  const precision = { 4: 'year', 7: 'month', 10: 'day' }[anime.start_date.length];
+  if (!precision || start.endOf(precision) < japan) return null;
   const { day_of_the_week: weekday, start_time: time } = anime.broadcast || {};
   const slot = weekday && broadcastSlot(weekday, time);
-  if (premiere) {
-    if (!start.isValid) return null;
-    const precision = { 4: 'year', 7: 'month', 10: 'day' }[anime.start_date.length];
-    if (!precision || start.endOf(precision) < japan) return null;
-    if (precision === 'day' && time && slot?.isValid && slot.weekday === start.weekday) {
-      const date = start.set({ hour: slot.hour, minute: slot.minute });
-      if (date > japan) return { number: 1, date: date.toLocal(), precision: 'time', estimated: true };
-    }
-    return { number: 1, date: start, precision };
+  if (precision === 'day' && time && slot?.isValid && slot.weekday === start.weekday) {
+    const date = start.set({ hour: slot.hour, minute: slot.minute });
+    if (date > japan) return { number: 1, date: date.toLocal(), precision: 'time', estimated: true };
   }
-
-  if (!slot?.isValid) return null;
-  // A weekly slot alone cannot tell us the episode number after a break.
-  let date = japan
-    .startOf('day')
-    .plus({ days: (slot.weekday - japan.weekday + 7) % 7 })
-    .set({ hour: slot.hour, minute: slot.minute });
-  if (date <= japan) date = date.plus({ weeks: 1 });
-  if (anime.end_date && date > DateTime.fromISO(anime.end_date, { zone: 'Asia/Tokyo' }).endOf('day')) return null;
-  return { date: time ? date.toLocal() : date, precision: time ? 'time' : 'day', estimated: true };
+  return { number: 1, date: start, precision };
 }

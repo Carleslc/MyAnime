@@ -166,7 +166,7 @@ export default {
     },
     formattedAiringDate() {
       if (this.nextEpisodeIsAired) return null;
-      if (!this.nextEpisodeAiringDate) return '?';
+      if (!this.nextEpisodeAiringDate) return this.$t('catalogue.unconfirmed');
 
       const { date, precision } = this.nextEpisodeAiringDate;
       const local = date.setLocale(this.language);
