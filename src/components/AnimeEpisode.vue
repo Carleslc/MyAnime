@@ -65,10 +65,12 @@
             class="row justify-center full-width"
             :class="`q-mb-${isSmallElement ? 'sm' : 'md'}`"
           >
-            <span v-if="provider.offset && nextEpisodeAiringDate?.precision === 'time'" class="text-caption">
-              {{ $t('catalogue.providerEstimate', { provider: selectedProvider.label }) }}
-            </span>
-            <h2 class="full-width fit-text"><q-icon name="schedule" class="q-mr-xs" /> {{ formattedAiringDate }}</h2>
+            <h2 class="full-width fit-text">
+              <span v-if="provider.offset && nextEpisodeAiringDate?.precision === 'time'" class="block text-caption">
+                {{ $t('catalogue.providerEstimate', { provider: selectedProvider.label }) }}
+              </span>
+              <q-icon name="schedule" class="q-mr-xs" /> {{ formattedAiringDate }}
+            </h2>
           </div>
           <q-chip
             :size="isSmallElement ? 'sm' : 'md'"
