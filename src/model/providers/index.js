@@ -1,6 +1,7 @@
 import { openURL } from 'quasar';
 import MALSync from '@/api/MALSync';
 
+// Estimated hours after broadcast for tracking cards. See README for the sources.
 function provider(label, host, icon, path, { language, offset = 0, resolve } = {}) {
   const url = `https://${host}/`;
   const value = {
@@ -75,17 +76,18 @@ export const providers = Object.freeze([
   provider('Prime Video', 'www.primevideo.com', 'primevideo.png', search('search?phrase=')),
   provider('jkanime', 'jkanime.net', 'jkanime.ico', ({ title, episode }) => `${slug(title)}/${episode}/`, {
     language: 'es',
-    offset: 5,
+    offset: 2.5,
   }),
   provider(
     'TioAnime',
     'tioanime.com',
     'tioanime.png',
     ({ title, episode }) => `ver/${title === 'One Piece' ? 'one-piece-tv' : slug(title)}-${episode}`,
-    { language: 'es' },
+    { language: 'es', offset: 1.5 },
   ),
   provider('AnimeAV1', 'animeav1.com', 'animeav1.png', ({ title, episode }) => `media/${slug(title)}/${episode}`, {
     language: 'es',
+    offset: 1.5,
   }),
   provider(
     'MonosChinos',
@@ -99,7 +101,7 @@ export const providers = Object.freeze([
   }),
   // Saved preferences use the label. Keep this distinct from the defunct Animeflix.live.
   provider('Animeflix.app', 'animeflix.app', 'animeflix-app.png', search('search/?q='), { language: 'en' }),
-  provider('AnimeHeaven', 'animeheaven.me', 'animeheaven.png', search('search.php?s='), { language: 'en', offset: 2 }),
+  provider('AnimeHeaven', 'animeheaven.me', 'animeheaven.png', search('search.php?s='), { language: 'en', offset: 1 }),
   provider('AniZone', 'anizone.to', 'anizone.png', search('anime?search='), { language: 'en' }),
   provider(
     'animepahe',

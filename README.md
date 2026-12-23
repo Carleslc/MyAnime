@@ -53,7 +53,22 @@ Choose **Seasons** to browse the current season and the next three on MyAnimeLis
 
 The MyAnime server gets airing times and covers from [AniList](https://anilist.co/). MyAnime matches series by MyAnimeList ID and displays your preferred title. If AniList has no MyAnimeList ID, the server checks the catalogue for a unique matching title or alias and compares release years when known. The app also checks your chosen titles and synonyms in your loaded lists. If it cannot identify a single match, the card opens a title search. If the schedule cannot refresh, you can retry or open [AniChart](https://anichart.net/airing). The last available schedule stays visible while you browse.
 
-Anime details show the next scheduled broadcast or the first episode of an upcoming series, independently of your progress. When a series skips a week, MyAnime waits for a new schedule. An estimated time from MyAnimeList is only used for a dated premiere. Some providers include an estimated publication delay. The actual release can vary by region and subtitle availability.
+Anime details show the next scheduled broadcast or the first episode of an upcoming series, independently of your progress. When a series skips a week, MyAnime waits for a new schedule. An estimated time from MyAnimeList is only used for a dated premiere. Tracking cards can add an estimated publication delay to a known broadcast time. The calendar and details always show the original broadcast in your local time.
+
+### Estimated provider delays
+
+These are approximate defaults for subtitled episodes. Availability varies by series and region. The December 2026 estimates compare matching titles and episode numbers with AniList, rounded to the nearest half hour. Small samples and relative timestamps limit their precision.
+
+| Provider | Added time | Basis |
+| --- | --- | --- |
+| Crunchyroll | 1 h | [Published simulcast estimate](https://www.crunchyroll.com/premium/offer-anime27) |
+| jkanime | 2 h 30 min | 6 recent episodes on the [weekly schedule](https://jkanime.net/horario) |
+| TioAnime | 1 h 30 min | 6 recent episode listings with relative publication times |
+| AnimeAV1 | 1 h 30 min | 26 episode timestamps on the [schedule](https://animeav1.com/horario) |
+| AnimeHeaven | 1 h | 13 [scheduled releases](https://animeheaven.me/) and 2 recent episodes |
+| MonosChinos, animepahe | 2 h | Previous estimates, still unverified |
+
+Other providers use the broadcast time as a reference. This does not guarantee that an episode is available.
 
 ## Providers and search tools
 

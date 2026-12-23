@@ -188,6 +188,15 @@ it('matches by MAL ID, accepts old calendars and applies the offset once', () =>
   );
 });
 
+it('preserves fractional provider delays across midnight without changing the broadcast', () => {
+  const date = '2026-12-21T23:45:00Z';
+  const calendar = indexCalendar([{ malId: 21, title: 'One Piece', date, episode: 1 }]);
+  const provider = providersFor('es').find(({ label }) => label === 'AnimeAV1');
+  const release = findAiring(series(), calendar, provider.value.offset);
+  expect(release.date.toUTC().toFormat('yyyy-MM-dd HH:mm')).toBe('2026-12-22 01:15');
+  expect(findAiring(series(), calendar, 0).date.toUTC().toMillis()).toBe(Date.parse(date));
+});
+
 it('uses an exact title for unlinked shows and prioritizes the MAL ID', () => {
   const calendar = indexCalendar([
     { malId: null, title: 'One Piece', episode: 1, date: '2026-12-21T11:00:00Z' },
