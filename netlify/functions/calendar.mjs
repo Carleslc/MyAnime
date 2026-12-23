@@ -16,7 +16,7 @@ async function loadCalendar(now) {
     return { airingAnimes };
   } catch (error) {
     console.warn('Using AniList fallback', error.message);
-    return calendar.retrieve(now);
+    return calendar.retrieveWithRatings(now);
   }
 }
 

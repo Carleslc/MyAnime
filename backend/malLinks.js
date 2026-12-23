@@ -60,4 +60,38 @@ async function resolveMissingIds(entries, mediaById, search = searchMal) {
   }
 }
 
-module.exports = { resolveMissingIds };
+// AniList can label MAL Erotica titles as Ecchi. Check the season once per
+// calendar refresh instead of hiding every Ecchi title or fetching each show.
+async function adultIds(from, to, request = fetch) {
+  function season(time) {
+    const japan = new Date((time + 9 * 3600) * 1000);
+    const quarter = Math.floor(japan.getUTCMonth() / 3);
+    return japan.getUTCFullYear() + '/' + ['winter', 'spring', 'summer', 'fall'][quarter];
+  }
+  const ids = new Set();
+  const signal = AbortSignal.timeout(3500);
+  const seasons = new Set([season(from), season(to)]);
+  await Promise.all([...seasons].map(async (key) => {
+    try {
+      const url = new URL('https://api.myanimelist.net/v2/anime/season/' + key);
+      const limit = 500;
+      for (let offset = 0; ; offset += limit) {
+        url.search = new URLSearchParams({ nsfw: true, fields: 'genres,rating', limit, offset });
+        const response = await request(url, { headers: { 'X-MAL-Client-ID': client }, signal });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const { data, paging } = await response.json();
+        for (const { node } of data) {
+          if (node.rating === 'rx' || node.genres?.some(({ name }) => name === 'Erotica' || name === 'Hentai')) {
+            ids.add(node.id);
+          }
+        }
+        if (!paging?.next || !data.length) break;
+      }
+    } catch (error) {
+      console.warn('Using AniList ratings for ' + key, error.message);
+    }
+  }));
+  return ids;
+}
+
+module.exports = { resolveMissingIds, adultIds };

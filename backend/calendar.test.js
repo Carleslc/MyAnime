@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { retrieve, createCalendar } = require('./calendar');
+const { adultIds } = require('./malLinks');
+const { retrieve, retrieveWithRatings, createCalendar } = require('./calendar');
 
 const now = Date.parse('2026-12-21T11:00:00Z') / 1000;
 const row = { airingAt: now, episode: 3, media: { idMal: 42, title: { romaji: 'Series' } } };
@@ -146,4 +147,25 @@ test('keeps ambiguous and unavailable matches unlinked and separates arc numberi
   });
   assert.deepEqual(result.airingAnimes.map((entry) => entry.malId), [null, null, null, 9]);
   assert.equal(result.airingAnimes[2].seriesMalId, 41409);
+});
+
+test('uses MAL R18+ genres across the Japanese season boundary without excluding all Ecchi', async () => {
+  const seasons = [];
+  const request = async (url) => {
+    seasons.push(url.pathname);
+    assert.equal(url.searchParams.get('nsfw'), 'true');
+    const nodes = [
+      { id: 1, genres: [{ name: 'Erotica' }] },
+      { id: 2, rating: 'r+', genres: [{ name: 'Ecchi' }] },
+      { id: 3, rating: 'rx' },
+    ];
+    return { ok: true, json: async () => ({ data: nodes.map((node) => ({ node })) }) };
+  };
+  const time = Date.parse('2026-12-23T15:00:00Z') / 1000;
+  const schedule = async () => ({
+    airingAnimes: [{ malId: 1 }, { malId: 2 }, { seriesMalId: 3 }, { malId: null, isAdult: true }],
+  });
+  const result = await retrieveWithRatings(time, schedule, (from, to) => adultIds(from, to, request));
+  assert.deepEqual(seasons, ['/v2/anime/season/2026/fall', '/v2/anime/season/2027/winter']);
+  assert.deepEqual(result.airingAnimes.map((entry) => !!entry.isAdult), [true, false, true, true]);
 });

@@ -1,8 +1,9 @@
-const { resolveMissingIds } = require('./malLinks');
+const { resolveMissingIds, adultIds } = require('./malLinks');
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
-const CACHE_KEY = 'anime:calendar:anilist:v7';
+const WINDOW = 8 * DAY;
+const CACHE_KEY = 'anime:calendar:anilist:v8';
 
 const query = `
   query Calendar($page: Int!, $from: Int!, $to: Int!) {
@@ -35,8 +36,8 @@ async function requestPage(variables) {
 
 async function retrieve(now, loadPage = requestPage, search) {
   // Keep the previous week as evidence of released episodes across a skipped broadcast.
-  const from = now - 8 * DAY;
-  const to = now + 8 * DAY;
+  const from = now - WINDOW;
+  const to = now + WINDOW;
   const episodes = new Map();
   const unlinked = new Map();
   for (let page = 1; page <= 25; page += 1) {
@@ -83,7 +84,15 @@ async function retrieve(now, loadPage = requestPage, search) {
   throw new Error('AniList pagination limit reached');
 }
 
-function createCalendar(redis, load = retrieve, clock = () => Math.floor(Date.now() / 1000)) {
+async function retrieveWithRatings(now, schedule = retrieve, ratings = adultIds) {
+  const [calendar, restricted] = await Promise.all([schedule(now), ratings(now - WINDOW, now + WINDOW)]);
+  for (const entry of calendar.airingAnimes) {
+    if (restricted.has(entry.malId || entry.seriesMalId)) entry.isAdult = true;
+  }
+  return calendar;
+}
+
+function createCalendar(redis, load = retrieveWithRatings, clock = () => Math.floor(Date.now() / 1000)) {
   let snapshot;
   let pending;
   let retryAfter = 0;
@@ -129,4 +138,4 @@ function createCalendar(redis, load = retrieve, clock = () => Math.floor(Date.no
   };
 }
 
-module.exports = { createCalendar, retrieve };
+module.exports = { createCalendar, retrieve, retrieveWithRatings };
