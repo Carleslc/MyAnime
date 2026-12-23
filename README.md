@@ -57,14 +57,14 @@ Anime details show the next scheduled broadcast or the first episode of an upcom
 
 ### Estimated provider delays
 
-These are approximate defaults for subtitled episodes. Availability varies by series and region. The December 2026 estimates compare matching titles and episode numbers with AniList, rounded to the nearest half hour. Small samples and relative timestamps limit their precision.
+These are approximate defaults for subtitled episodes. Availability varies by series and region. The December 2026 estimates compare matching titles and episode numbers with AniList, with half-hour estimates rounded up to whole hours. Small samples and relative timestamps limit their precision.
 
 | Provider | Added time | Basis |
 | --- | --- | --- |
 | Crunchyroll | 1 h | [Published simulcast estimate](https://www.crunchyroll.com/premium/offer-anime27) |
-| jkanime | 2 h 30 min | 6 recent episodes on the [weekly schedule](https://jkanime.net/horario) |
-| TioAnime | 1 h 30 min | 6 recent episode listings with relative publication times |
-| AnimeAV1 | 1 h 30 min | 26 episode timestamps on the [schedule](https://animeav1.com/horario) |
+| jkanime | 3 h | 6 recent episodes on the [weekly schedule](https://jkanime.net/horario) |
+| TioAnime | 2 h | 6 recent episode listings with relative publication times |
+| AnimeAV1 | 2 h | 26 episode timestamps on the [schedule](https://animeav1.com/horario) |
 | AnimeHeaven | 1 h | 13 [scheduled releases](https://animeheaven.me/) and 2 recent episodes |
 | MonosChinos, animepahe | 2 h | Previous estimates, still unverified |
 
