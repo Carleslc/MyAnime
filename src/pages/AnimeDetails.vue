@@ -1,6 +1,6 @@
 <template>
   <div class="anime-details">
-    <q-btn flat icon="arrow_back" :label="$t('catalogue.back')" class="q-mb-sm" @click="back" />
+    <q-btn flat icon="arrow_back" :label="$t('catalogue.back')" class="details-back q-mb-sm" @click="back" />
     <div v-if="loading" class="text-center"><q-spinner-dots color="white" size="52px" /></div>
     <div v-else-if="!anime" class="text-center text-white">
       <p class="text-center">{{ $t('catalogue.failed') }}</p>
@@ -66,7 +66,7 @@
           <div class="airing-info row items-center justify-between">
             <div>
               <div class="airing-heading row items-center">
-                <strong>{{ $t(premiere ? 'catalogue.premiere' : 'catalogue.upcoming') }}</strong>
+                <strong>{{ $t(broadcastHeading) }}</strong>
                 <q-badge v-if="!premiere && broadcast?.number" rounded>
                   {{ $t('catalogue.scheduled', { n: broadcast.number }) }}
                 </q-badge>
@@ -86,24 +86,25 @@
           <h2 class="row items-center">
             <q-icon name="playlist_add_check" size="26px" class="q-mr-sm" />
             {{ $t('catalogue.myList') }}
-            <q-spinner v-if="editor?.saving" class="q-ml-sm" size="18px" :aria-label="$t('catalogue.saving')" />
+            <q-spinner v-if="editor?.saving || editor?.removing" class="q-ml-sm" size="18px" :aria-label="$t('catalogue.saving')" />
           </h2>
           <template v-if="editor">
             <p v-if="!current.status">{{ $t('catalogue.unlisted') }}</p>
-            <q-form :aria-busy="editor.saving" @submit="editor.flush">
+            <q-form :aria-busy="editor.saving || editor.removing" @submit="editor.flush">
               <q-select
                 dark
                 standout="bg-secondary text-white"
                 :dense="$q.screen.width <= 850"
                 emit-value
                 map-options
+                :disable="editor.removing"
                 :model-value="editor.status"
                 :options="options"
                 :options-dark="false"
                 options-selected-class="text-secondary text-weight-bold"
                 popup-content-class="bg-white text-black"
                 :label="$t('catalogue.status')"
-                @update:model-value="editor.changeStatus"
+                @update:model-value="selectStatus"
               >
                 <template #selected-item="{ opt }">
                   <span class="row items-center no-wrap">
@@ -112,7 +113,7 @@
                   </span>
                 </template>
                 <template #option="{ itemProps, opt }">
-                  <q-item v-bind="itemProps">
+                  <q-item v-bind="itemProps" :class="{ 'text-negative': opt.value === 'remove' }">
                     <q-item-section avatar>
                       <q-icon :name="opt.icon" />
                     </q-item-section>
@@ -131,7 +132,7 @@
                 :max="anime.num_episodes || undefined"
                 :suffix="anime.num_episodes ? '/ ' + anime.num_episodes : undefined"
                 :label="$t('catalogue.watched')"
-                :disable="!editor.status || editor.completedWithTotal"
+                :disable="editor.removing || !editor.status || editor.completedWithTotal"
                 @update:model-value="editor.changeEpisodes"
                 @blur="editor.flush"
                 @keydown.enter.prevent="editor.flush"
@@ -142,19 +143,33 @@
                     <q-btn
                       flat dense type="button" icon="arrow_drop_up"
                       :aria-label="$t('catalogue.increase')"
-                      :disable="!editor.status || editor.completedWithTotal || (!!anime.num_episodes && editor.episodes >= anime.num_episodes)"
+                      :disable="editor.removing || !editor.status || editor.completedWithTotal || (!!anime.num_episodes && editor.episodes >= anime.num_episodes)"
                       @click.stop="editor.stepEpisodes(1)"
                     />
                     <q-btn
                       flat dense type="button" icon="arrow_drop_down"
                       :aria-label="$t('catalogue.decrease')"
-                      :disable="!editor.status || editor.completedWithTotal || !(editor.episodes > 0)"
+                      :disable="editor.removing || !editor.status || editor.completedWithTotal || !(editor.episodes > 0)"
                       @click.stop="editor.stepEpisodes(-1)"
                     />
                   </div>
                 </template>
               </q-input>
             </q-form>
+            <q-dialog v-model="confirmingRemoval" aria-labelledby="remove-title" aria-describedby="remove-description">
+              <q-card style="width: 440px; max-width: 100%">
+                <q-card-section>
+                  <h2 id="remove-title" class="text-h6 q-ma-none text-primary">{{ $t('catalogue.remove') }}</h2>
+                  <p id="remove-description" class="q-mt-sm q-mb-none text-left">
+                    {{ $t('catalogue.confirmRemoval', { title }) }}
+                  </p>
+                </q-card-section>
+                <q-card-actions align="right" class="q-pa-md q-pt-none">
+                  <q-btn v-close-popup autofocus flat color="secondary" :label="$t('cancel')" />
+                  <q-btn v-close-popup unelevated color="negative" :label="$t('catalogue.remove')" @click="remove" />
+                </q-card-actions>
+              </q-card>
+            </q-dialog>
             <div v-if="editor.status && !editor.valid" class="text-amber-3 q-mt-sm" role="alert">
               {{ $t('catalogue.invalid') }}
             </div>
@@ -203,6 +218,7 @@ import { nextBroadcast } from '@/model/airing';
 import { DateTime } from 'luxon';
 import { openURL } from 'quasar';
 import { formatDate, formatType, listStatuses, relatedSeasons, statusIcons, statusKey } from '@/model/catalogue';
+import { genreKeys } from '@/model/filters';
 import { createListEditor } from '@/model/listEditor';
 import { AuthenticationNeededException, notifyError } from '@/utils/errors';
 
@@ -213,6 +229,7 @@ export default {
     request: 0,
     loading: false,
     editor: null,
+    confirmingRemoval: false,
     checkingCalendar: false,
   }),
   computed: {
@@ -247,6 +264,12 @@ export default {
     },
     premiere() {
       return this.anime.status === 'not_yet_aired';
+    },
+    broadcastHeading() {
+      if (!this.premiere) return 'catalogue.upcoming';
+      return this.anime.media_type === 'movie' || this.anime.num_episodes === 1
+        ? 'catalogue.release'
+        : 'catalogue.premiere';
     },
     showSchedule() {
       return this.premiere || this.anime.status === 'currently_airing';
@@ -283,11 +306,15 @@ export default {
       return this.providerByAnimeTitle(this.title);
     },
     options() {
-      return listStatuses.map((value) => ({
+      const options = listStatuses.map((value) => ({
         value,
         label: this.$t('status.' + statusKey(value)),
         icon: statusIcons[value],
       }));
+      if (this.current.status) {
+        options.push({ value: 'remove', label: this.$t('catalogue.remove'), icon: 'playlist_remove' });
+      }
+      return options;
     },
     facts() {
       const a = this.anime;
@@ -321,20 +348,24 @@ export default {
     this.request++;
   },
   methods: {
-    ...mapActions('store', ['saveListStatus', 'fetchCalendar']),
+    ...mapActions('store', ['saveListStatus', 'removeFromList', 'fetchCalendar']),
     ...mapMutations('store', ['setAuthNeeded']),
+    selectStatus(status) {
+      if (status === 'remove') this.confirmingRemoval = true;
+      else this.editor.changeStatus(status);
+    },
+    async remove() {
+      if (await this.editor.remove(this.removeFromList)) {
+        this.$q.notify({ type: 'positive', message: this.$t('catalogue.removed', { title: this.title }) });
+      }
+    },
     back() {
       if (this.$router.options.history.state.back) this.$router.back();
       else this.$router.replace({ name: 'home' });
     },
     genreName(name) {
-      const key =
-        'genres.' +
-        name
-          .toLowerCase()
-          .replace(/-+/g, '')
-          .replace(/ (.)/g, (_, c) => c.toUpperCase());
-      return this.$te(key) ? this.$t(key) : name;
+      const key = genreKeys.get(name.toLowerCase());
+      return key ? this.$t('genres.' + key) : name;
     },
     date(value) {
       return formatDate(value, this.language);
@@ -343,6 +374,7 @@ export default {
       if (!this.id) return;
       const request = ++this.request;
       this.loading = true;
+      this.confirmingRemoval = false;
       this.anime = null;
       this.editor?.dispose();
       this.editor = null;
@@ -395,6 +427,9 @@ export default {
   margin: 0 auto 60px;
   color: white;
 
+  .details-back {
+    border-radius: 8px;
+  }
   .muted,
   dt {
     color: rgba(white, 0.76);

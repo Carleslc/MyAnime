@@ -117,6 +117,11 @@ $breakpoint-xxs-max: 349px;
   }
 }
 
+// The settings overlay reaches the viewport edge while Quasar locks the page.
+html.q-document--reserve-scrollbar:has(.q-drawer--mobile .settings-panel) {
+  scrollbar-gutter: auto !important;
+}
+
 .q-drawer {
   max-width: 100vw;
 

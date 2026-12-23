@@ -47,6 +47,7 @@
           </div>
           <div class="result-caption absolute-bottom">
             <span v-if="anime.my_list_status?.status" class="result-status">
+              <q-icon :name="statusIcons[anime.my_list_status.status]" size="16px" />
               {{ $t('status.' + statusKey(anime.my_list_status.status)) }}
             </span>
             <strong class="ellipsis-2-lines" :title="title(anime)">{{ title(anime) }}</strong>
@@ -68,11 +69,11 @@
 
 <script>
 import { mapState, mapGetters, mapMutations } from 'vuex';
-import { formatType, statusKey } from '@/model/catalogue';
+import { formatType, statusIcons, statusKey } from '@/model/catalogue';
 import { AuthenticationNeededException } from '@/utils/errors';
 
 export default {
-  data: () => ({ input: '', loading: false, failed: false, request: 0 }),
+  data: () => ({ input: '', loading: false, failed: false, request: 0, statusIcons }),
   computed: {
     ...mapState('store', ['api', 'catalogue', 'userFetched', 'username']),
     ...mapGetters('store', ['titleByAnimeId']),
@@ -216,7 +217,10 @@ export default {
       background: rgba(black, 0.72);
     }
     .result-status {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
       margin-bottom: 6px;
       background: $secondary;
     }

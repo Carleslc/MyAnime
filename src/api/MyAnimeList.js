@@ -1,6 +1,7 @@
+import { normalizeType } from '@/model/filters';
 import { DateTime } from 'luxon';
 import { i18n } from '@/boot/i18n';
-import { listChanges } from '@/model/catalogue';
+import { listChanges, trackingStatuses } from '@/model/catalogue';
 import { Anime } from '@/model/Anime';
 import { notifyError } from '@/utils/errors';
 import { API, encodeParams } from './API';
@@ -15,7 +16,7 @@ function parseAnimes(animes) {
       alternativeTitles: { synonyms: [], ...anime.alternative_titles },
       cover: anime.main_picture?.medium || '/chibi.png',
       status: anime.my_list_status.status.replace(/_/g, '-'),
-      type: anime.media_type === 'tv_special' ? 'special' : (anime.media_type || 'unknown').toLowerCase(),
+      type: normalizeType(anime.media_type),
       genres: (anime.genres || []).map((genre) => genre.name.toLowerCase()),
       lastWatchedEpisode: anime.my_list_status.num_episodes_watched,
       startDate: anime.start_date,
@@ -180,7 +181,7 @@ export class MyAnimeList extends API {
     while (true) {
       const { data, paging } = await this.catalogue(`/anime/season/${year}/${name}`, {
         sort: 'anime_num_list_users',
-        fields: 'main_picture,media_type,start_date,start_season,status,studios,my_list_status{status}',
+        fields: 'main_picture,media_type,genres,start_date,start_season,status,studios,my_list_status{status}',
         limit: 500,
         offset,
       }).catch((error) => {
@@ -213,7 +214,7 @@ export class MyAnimeList extends API {
     await this.authenticated();
     // Keep the calendar independent of the grid's lazy-loading offsets.
     const lists = await Promise.all(
-      ['watching', 'on_hold', 'plan_to_watch'].map(async (status) => {
+      trackingStatuses.map(async (status) => {
         const entries = new Map();
         let offset = 0;
         while (true) {
@@ -221,7 +222,7 @@ export class MyAnimeList extends API {
             status,
             offset,
             limit: 1000,
-            fields: 'alternative_titles{en,ja,synonyms},main_picture',
+            fields: 'alternative_titles{en,ja,synonyms},main_picture,media_type,genres',
           });
           const count = entries.size;
           for (const { node } of data) {
@@ -229,6 +230,8 @@ export class MyAnimeList extends API {
               id: node.id,
               title: node.title,
               alternativeTitles: node.alternative_titles,
+              type: node.media_type,
+              genres: node.genres,
               cover: node.main_picture?.medium,
               status,
             });
@@ -241,6 +244,11 @@ export class MyAnimeList extends API {
       }),
     );
     return Object.fromEntries(lists);
+  }
+
+  async removeFromList(id) {
+    await this.authenticated();
+    return this.wrapResponse(this.axios.delete(this.url(`/anime/${id}/my_list_status`)));
   }
 
   async saveListStatus({ anime, status, episodes }) {

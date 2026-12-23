@@ -30,13 +30,13 @@ When updating your watched episodes in MyAnimeList then the next episode will be
 
 Open **Search** and enter at least three characters of a title. Browse the grid without signing in. More results load as you scroll. Open a result to see its synopsis, score, studios and airing dates. The info button on every list card opens the same page. Clicking the cover in a list still opens your provider.
 
-Sign in to set **My list** to Watching, On Hold, Plan to Watch, Completed or Dropped. You can start watching without adding the anime to Plan to Watch first. Status changes sync with MyAnimeList immediately. The episode count syncs one second after you stop typing, or immediately if you press Enter or leave the field. Completed and dropped titles remain searchable.
+Sign in to set **My list** to Watching, On Hold, Plan to Watch, Completed or Dropped. You can start watching without adding the anime to Plan to Watch first. Status changes sync with MyAnimeList immediately. The episode count syncs one second after you stop typing, or immediately if you press Enter or leave the field. Completed and dropped titles remain searchable. To delete an entry and its saved progress, choose **Remove from my list** in the status menu and confirm.
 
 ## Features
 
 - Cover images and links for the series in which you are interested.
 - Easy access to your next episodes of MyAnimeList lists Watching, On Hold and Plan to Watch, with several providers for streaming to choose.
-- Filter episodes by status (Already aired, Not yet aired), type (TV, Movie, OVA, Special, ONA, Music) and genre.
+- Filter your tracking lists by episode availability. In **Settings**, choose types (TV, Movie, Special, OVA, ONA, Music, PV, CM) and genres for both your lists and the calendar. A title must match one of the selected types and all selected genres.
 - Some series have title synonyms, choose between original or alternative title in the settings of the anime.
 - Update your watched episodes in your MyAnimeList profile directly within this page.
 
@@ -48,7 +48,7 @@ MyAnime records the local start date when you mark the first episode as watched 
 
 Open **Anime Calendar** from the toolbar or **Settings** without signing in. Choose **Week** to see the next seven days of episodes in local time.
 
-Choose **Seasons** to browse the current season and the next three on MyAnimeList. Upcoming premieres appear first in date order. When only a month or year is known, the calendar shows that instead of guessing a release day. Filter by format to find TV series, films and other releases. Open a card for details or to add a title to Plan to Watch. Going back restores the selected day or season, format and scroll position.
+Choose **Seasons** to browse the current season and the next three on MyAnimeList. Upcoming premieres appear first in date order. When only a month or year is known, the calendar shows that instead of guessing a release day. Active type and genre filters appear next to the day or season heading. Change them there or use × to clear a filter in both the calendar and your lists. In either view, turn on **My lists only** to show just Watching, On Hold and Plan to Watch. Open a card for details or to add a title to Plan to Watch. Going back restores the selected day or season and scroll position.
 
 The MyAnime server gets airing times and covers from [AniList](https://anilist.co/). MyAnime matches series by MyAnimeList ID and displays your preferred title. For episodes without an ID, the calendar checks the selected title, main title, English and Japanese titles, and synonyms in your loaded lists. If it cannot identify a single match, the card opens a title search. If the schedule cannot refresh, you can retry or open [AniChart](https://anichart.net/airing). The last available schedule stays visible while you browse.
 

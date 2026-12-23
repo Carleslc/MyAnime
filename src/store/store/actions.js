@@ -81,6 +81,19 @@ export default {
       }),
     );
   },
+  removeFromList({ commit, dispatch, state }, id) {
+    const { username, api } = state;
+    return withLoading(
+      commit,
+      api.removeFromList(id).then((response) => {
+        if (!response.ok || username !== state.username || api !== state.api) return false;
+        commit('updateCatalogue', { id, update: undefined });
+        commit('resetAnimes');
+        dispatch('fetchAnimes');
+        return true;
+      }),
+    );
+  },
   saveListStatus({ commit, dispatch, state }, changes) {
     const { username, api } = state;
     return withLoading(

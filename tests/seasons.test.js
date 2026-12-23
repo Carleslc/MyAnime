@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest';
+import { animeTypes, matchesFilters } from '@/model/filters';
 import { MyAnimeList } from '@/api/MyAnimeList';
 import { upcomingSeasons, premiereDate, seasonalGroups } from '@/model/seasons';
 import mutations from '@/store/store/mutations';
@@ -40,7 +41,7 @@ it('orders premieres, preserves ties, groups continuations and filters by format
   expect(groups[0][1].map((item) => item.id)).toEqual([2, 5, 3, 4, 1, 0]);
   expect(groups[1][1]).toEqual([newShow]);
   expect(groups[3][1]).toEqual([returning]);
-  expect(seasonalGroups(items, winter, 'movie')).toEqual([['finished', [movie]]]);
+  expect(seasonalGroups(items.filter((item) => matchesFilters({ typeFilter: ['movie'], genreFilter: [] }, item)), winter)).toEqual([['finished', [movie]]]);
 });
 
 it('queries only the requested MAL season and deduplicates entries across pages', async () => {
@@ -77,4 +78,18 @@ it('updates cached list status after an edit and drops seasonal results when cha
   expect(state.seasons[winter.key]).toBeDefined();
   mutations.setUsername(state, 'other');
   expect(state.seasons).toEqual({});
+});
+
+it('combines the format filter with the same three tracking lists as the weekly calendar', () => {
+  const items = ['watching', 'on_hold', 'plan_to_watch', 'dropped', 'completed', null].map((status, id) => ({
+    id,
+    status: 'not_yet_aired',
+    media_type: id === 2 ? 'movie' : 'tv',
+    my_list_status: status ? { status } : undefined,
+  }));
+  const filtered = (typeFilter) => items.filter((item) => matchesFilters({ typeFilter, genreFilter: [] }, item));
+  expect(seasonalGroups(filtered(animeTypes), winter, true)).toEqual([['upcoming', items.slice(0, 3)]]);
+  expect(seasonalGroups(filtered(['movie']), winter, true)).toEqual([['upcoming', [items[2]]]]);
+  expect(seasonalGroups(filtered(['ova']), winter, true)).toEqual([]);
+  expect(seasonalGroups(items, winter)).toEqual([['upcoming', items]]);
 });

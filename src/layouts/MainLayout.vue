@@ -79,12 +79,12 @@
     </q-header>
 
     <q-drawer v-model="settings" :breakpoint="1152" side="right" class="bg-primary text-white">
-      <q-list v-if="settings" dark class="column justify-start full-height">
+      <q-list v-if="settings" dark class="settings-panel column justify-start full-height no-wrap">
         <avatar size="72px" class="col-auto q-py-md" />
         <q-item-section class="col-auto">
           <calendar-button @click="settings = false" />
         </q-item-section>
-        <div class="col row q-pt-lg">
+        <div class="col row q-pt-lg content-between">
           <div class="col-auto full-width q-pl-md q-pr-sm">
             <q-item-section class="q-pt-sm">
               <q-item-label header class="q-px-sm">{{ $t('selectLanguage') }}</q-item-label>
@@ -105,29 +105,46 @@
               <q-item-label header class="q-px-sm">{{ $t('animeStatus') }}</q-item-label>
               <status-select
                 v-model="airingStatusFilter"
+                :disable="$route.name !== 'home'"
                 icon="ondemand_video"
                 :options="config.airingStatuses"
                 class="q-pr-xs"
               />
+              <q-item-label v-if="$route.name !== 'home'" caption class="q-px-sm q-pt-xs">
+                {{ $t('listsOnly') }}
+              </q-item-label>
             </q-item-section>
             <q-item-section class="q-pt-sm">
               <q-item-label header class="q-px-sm">{{ $t('animeType') }}</q-item-label>
-              <status-select v-model="typeFilter" icon="tv" :options="config.animeTypes" class="q-pr-xs" />
+              <status-select
+                v-model="typeFilter"
+                :disable="!filtersAvailable"
+                icon="tv"
+                :options="config.animeTypes"
+                class="q-pr-xs"
+              />
+              <q-item-label v-if="!filtersAvailable" caption class="q-px-sm q-pt-xs">
+                {{ $t('listsAndCalendar') }}
+              </q-item-label>
             </q-item-section>
             <q-item-section class="q-pt-sm">
               <q-item-label header class="q-px-sm">{{ $t('genre') }}</q-item-label>
               <status-select
                 v-model="genreFilter"
+                :disable="!filtersAvailable"
                 icon="movie_filter"
                 options-dense
                 and
                 :options="config.genres"
                 class="q-pr-xs"
               />
+              <q-item-label v-if="!filtersAvailable" caption class="q-px-sm q-pt-xs">
+                {{ $t('listsAndCalendar') }}
+              </q-item-label>
             </q-item-section>
           </div>
           <div class="col-auto row justify-center q-mt-auto full-width">
-            <reset-button class="col-auto full-width q-pb-sm" :disable="!hasSavedSettings" @reset="resetSettings" />
+            <reset-button class="col-auto full-width q-py-sm" :disable="!hasSavedSettings" @reset="resetSettings" />
           </div>
         </div>
       </q-list>
@@ -170,6 +187,7 @@
 </template>
 
 <script>
+import { computed } from 'vue';
 import { fabGithub } from '@quasar/extras/fontawesome-v7';
 import TooltipButton from '@/components/TooltipButton.vue';
 import config from '@/mixins/configuration';
@@ -184,6 +202,9 @@ export default {
       down: 'showProviderPopup',
     }),
   ],
+  provide() {
+    return { filterConfig: computed(() => this.config) };
+  },
   data() {
     return {
       fabGithub,
@@ -194,6 +215,9 @@ export default {
   computed: {
     ...mapState('store', ['api', 'userFetched']),
     ...mapGetters('store', ['provider', 'isLoading', 'isFetched', 'hasUsername']),
+    filtersAvailable() {
+      return ['home', 'calendar'].includes(this.$route.name);
+    },
     hiddenIfSettings() {
       return this.settings ? 'display: none' : undefined;
     },
@@ -213,18 +237,27 @@ export default {
     this.info = !this.hasSavedSettings;
   },
   mounted() {
-    this.clock = setInterval(this.tick, 60000);
+    this.syncClock();
+    document.addEventListener('visibilitychange', this.syncClock);
+    window.addEventListener('focus', this.syncClock);
     this.refresh = setInterval(() => {
       if (this.userFetched || ['anime', 'calendar'].includes(this.$route.name)) this.fetchCalendar();
     }, 3600000);
   },
   beforeUnmount() {
-    clearInterval(this.clock);
+    document.removeEventListener('visibilitychange', this.syncClock);
+    window.removeEventListener('focus', this.syncClock);
+    clearTimeout(this.clock);
     clearInterval(this.refresh);
   },
   methods: {
     ...mapMutations('store', ['setProvider', 'updateFetched', 'tick']),
     ...mapActions('store', ['fetchAnimes', 'fetchCalendar']),
+    syncClock() {
+      clearTimeout(this.clock);
+      this.tick();
+      this.clock = setTimeout(this.syncClock, 60000 - (Date.now() % 60000));
+    },
     showLists() {
       this.info = false;
       if (this.$route.name !== 'home') this.$router.push({ name: 'home' });

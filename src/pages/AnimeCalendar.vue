@@ -23,7 +23,16 @@
       </div>
     </header>
 
-    <season-calendar v-if="season" :key="season.key" :season="season" :options="seasons" @select="selectSeason" />
+    <season-calendar
+      v-if="season"
+      :key="season.key"
+      :season="season"
+      :options="seasons"
+      :only-mine="onlyMine"
+      @select="selectSeason"
+    >
+      <calendar-filters :only-mine="onlyMine" @toggle="toggleMine" />
+    </season-calendar>
     <div v-else-if="loading && !hasWeek" class="text-center q-my-xl" role="status">
       <q-spinner-dots size="48px" />
     </div>
@@ -51,7 +60,7 @@
             flat
             no-caps
             class="schedule-day"
-            :class="{ 'has-tracked': onlyMine && day.episodes.some((entry) => link(entry).status) }"
+            :class="{ 'has-tracked': onlyMine && day.episodes.length > 0 }"
             :aria-label="fullDate(day.date)"
             :aria-pressed="day.key === selected.key"
             @click="selectDay(day)"
@@ -66,18 +75,11 @@
         </div>
 
         <div class="day-heading row items-center" aria-live="polite">
-          <h2>{{ fullDate(selected.date) }}</h2>
-          <q-badge rounded>{{ $t('schedule.count', episodes.length) }}</q-badge>
-          <div v-if="userFetched" class="row items-center q-ml-auto">
-            <q-spinner v-if="checkingLists" size="18px" />
-            <q-toggle
-              dark
-              color="accent"
-              :model-value="onlyMine"
-              :label="$t('schedule.onlyMine')"
-              @update:model-value="toggleMine"
-            />
+          <div class="first-group row items-center">
+            <h2>{{ fullDate(selected.date) }}</h2>
+            <q-badge rounded>{{ $t('schedule.count', episodes.length) }}</q-badge>
           </div>
+          <calendar-filters :only-mine="onlyMine" :checking-lists="checkingLists" @toggle="toggleMine" />
         </div>
         <q-banner v-if="listsFailed && userFetched" dark rounded class="schedule-notice q-mb-md">
           {{ $t('schedule.listsFailed') }}
@@ -85,8 +87,11 @@
             <q-btn flat no-caps icon="refresh" :label="$t('catalogue.retry')" @click="loadLists" />
           </template>
         </q-banner>
-        <p v-if="!episodes.length && !(onlyMine && (checkingLists || listsFailed))" class="text-center q-my-xl">
-          {{ $t(onlyMine ? 'schedule.emptyMine' : 'schedule.empty') }}
+        <div v-if="checkingMetadata" class="text-center q-my-xl" role="status">
+          <q-spinner-dots size="48px" />
+        </div>
+        <p v-else-if="!episodes.length && !(onlyMine && (checkingLists || listsFailed))" class="text-center q-my-xl">
+          {{ $t(hasFilters ? 'schedule.noMatches' : onlyMine ? 'schedule.emptyMine' : 'schedule.empty') }}
         </p>
         <div v-else class="schedule-grid">
           <router-link
@@ -108,8 +113,8 @@
                 <q-icon
                   v-if="entry.status"
                   :name="statusIcons[entry.status]"
-                  size="19px"
-                  class="q-ml-auto"
+                  size="24px"
+                  class="calendar-status"
                   role="img"
                   :aria-label="$t('status.' + statusKey(entry.status))"
                 >
@@ -144,13 +149,16 @@ export default {
     lastSeason: null,
     statusIcons,
     checkingLists: false,
+    checkingMetadata: false,
+    metadataRequest: 0,
     listsFailed: false,
     listRequest: 0,
   }),
   computed: {
     ...mapState('store', ['language', 'now', 'airingAnimes', 'calendarFailed', 'animes']),
     ...mapState('store', ['api', 'userFetched', 'calendarLists']),
-    ...mapGetters('store', ['titleByAnimeId']),
+    ...mapState('store', { seasonCache: 'seasons' }),
+    ...mapGetters('store', ['titleByAnimeId', 'hasFilters', 'matchesFilters']),
     clock() {
       return DateTime.fromMillis(this.now).setLocale(this.language);
     },
@@ -160,11 +168,23 @@ export default {
     season() {
       return this.seasons.find((item) => item.key === this.$route.query.season);
     },
-    week() {
+    rawWeek() {
       return scheduleWeek(this.airingAnimes, this.clock.startOf('day'));
     },
     hasWeek() {
-      return this.week.some((day) => day.episodes.length);
+      return this.rawWeek.some((day) => day.episodes.length);
+    },
+    week() {
+      return this.rawWeek.map((day) => ({
+        ...day,
+        episodes: day.episodes
+          .map((entry) => ({
+            ...entry,
+            ...this.link(entry),
+            key: JSON.stringify([entry.malId, entry.title, entry.episode]),
+          }))
+          .filter((entry) => (!this.onlyMine || entry.status) && this.matchesFilters(entry)),
+      }));
     },
     selected() {
       return this.week.find((day) => day.key === this.$route.query.day) || this.week[0];
@@ -177,20 +197,28 @@ export default {
         !this.season && this.userFetched && (!this.calendarLists || this.now - this.calendarLists.updatedAt >= 3600000)
       );
     },
+    // A week can span two MAL seasons. Only fetch the extra metadata when filtering.
+    metadataSeasons() {
+      if (this.season || !this.hasFilters || !this.hasWeek) return [];
+      const end = this.rawWeek.at(-1).date.endOf('day').toMillis();
+      return this.seasons.slice(0, upcomingSeasons(end)[0].key === this.seasons[0].key ? 1 : 2);
+    },
+    missingMetadata() {
+      return this.metadataSeasons
+        .filter(({ key }) => !this.seasonCache[key] || this.now - this.seasonCache[key].updatedAt >= 3600000)
+        .map(({ key }) => key)
+        .join(',');
+    },
     link() {
-      return scheduleLinks(this.calendarLists?.lists || this.animes, this.titleByAnimeId);
+      const items = this.metadataSeasons.flatMap(({ key }) => this.seasonCache[key]?.items || []);
+      return scheduleLinks(this.calendarLists?.lists || this.animes, this.titleByAnimeId, items);
     },
     episodes() {
-      return this.selected.episodes
-        .map((entry) => ({
-          ...entry,
-          ...this.link(entry),
-          key: JSON.stringify([entry.malId, entry.title, entry.episode]),
-        }))
-        .filter((entry) => !this.onlyMine || entry.status);
+      return this.selected.episodes;
     },
   },
   watch: {
+    missingMetadata: { immediate: true, handler: 'loadMetadata' },
     needsLists: {
       immediate: true,
       handler(needed) {
@@ -210,10 +238,26 @@ export default {
     },
   },
   beforeUnmount() {
+    this.metadataRequest++;
     this.listRequest++;
   },
   methods: {
     statusKey,
+    async loadMetadata(keys) {
+      const request = ++this.metadataRequest;
+      this.checkingMetadata = Boolean(keys);
+      if (!keys) return;
+      const seasons = this.metadataSeasons.filter(({ key }) => keys.split(',').includes(key));
+      const results = await Promise.allSettled(seasons.map((season) => this.api.seasonAnime(season)));
+      if (request !== this.metadataRequest) return;
+      // Use the AniList metadata already in the calendar if the MAL catalogue is offline.
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          this.$store.commit('store/setSeason', { key: seasons[index].key, items: result.value });
+        }
+      });
+      this.checkingMetadata = false;
+    },
     async loadLists() {
       const request = ++this.listRequest;
       this.checkingLists = true;
@@ -336,6 +380,9 @@ export default {
       box-shadow: inset 0 -4px $accent;
     }
   }
+  .first-group {
+    gap: 8px;
+  }
   .day-heading {
     margin: 24px 0 16px;
     gap: 8px 12px;
@@ -387,6 +434,19 @@ export default {
     padding: 14px 16px;
     gap: 10px;
   }
+  .airing-time,
+  .season-date {
+    position: relative;
+    &:has(.calendar-status) {
+      padding-right: 30px;
+      min-height: 24px;
+    }
+    .calendar-status {
+      position: absolute;
+      right: 0;
+      top: 0;
+    }
+  }
   .airing-time {
     gap: 2px 10px;
     time {
@@ -394,7 +454,7 @@ export default {
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
-    span {
+    > span {
       font-size: 0.85rem;
       color: #ffc9f3;
     }

@@ -40,7 +40,7 @@
 
     <template v-if="items.length">
       <q-btn
-        v-if="!format && groups[0][0] !== 'upcoming' && next"
+        v-if="!onlyMine && !hasFilters && groups[0]?.[0] !== 'upcoming' && next"
         class="q-mt-md"
         flat
         no-caps
@@ -48,28 +48,18 @@
         :label="$t('schedule.nextSeason', { season: seasonLabel(next) })"
         @click="$emit('select', next.key)"
       />
+      <div class="day-heading row items-center">
+        <div v-if="groups.length" class="first-group row items-center">
+          <h2>{{ $t('schedule.' + groups[0][0]) }}</h2>
+          <q-badge rounded>{{ groups[0][1].length }}</q-badge>
+        </div>
+        <slot />
+      </div>
+      <p v-if="!groups.length" class="text-center q-my-xl" role="status">{{ $t('schedule.noMatches') }}</p>
       <section v-for="([group, entries], index) in groups" :key="group">
-        <div class="day-heading row items-center">
+        <div v-if="index" class="day-heading row items-center">
           <h2>{{ $t('schedule.' + group) }}</h2>
           <q-badge rounded>{{ entries.length }}</q-badge>
-          <q-select
-            v-if="index === 0"
-            class="format-picker"
-            dense
-            dark
-            standout
-            emit-value
-            map-options
-            :options-dark="false"
-            :options="formats"
-            :model-value="format"
-            :aria-label="$t('catalogue.format')"
-            options-selected-class="text-secondary text-weight-bold"
-            popup-content-class="bg-white text-black"
-            @update:model-value="selectFormat"
-          >
-            <template #prepend><q-icon name="filter_list" /></template>
-          </q-select>
         </div>
         <div class="schedule-grid">
           <router-link
@@ -98,8 +88,10 @@
                 <q-icon
                   v-if="anime.my_list_status?.status"
                   :name="statusIcons[anime.my_list_status.status]"
-                  size="19px"
-                  class="q-ml-auto"
+                  size="24px"
+                  class="calendar-status"
+                  role="img"
+                  :aria-label="$t('status.' + statusKey(anime.my_list_status.status))"
                 >
                   <q-tooltip>{{ $t('status.' + statusKey(anime.my_list_status.status)) }}</q-tooltip>
                 </q-icon>
@@ -127,13 +119,14 @@ import { AuthenticationNeededException } from '@/utils/errors';
 export default {
   props: {
     season: { type: Object, required: true },
+    onlyMine: Boolean,
     options: { type: Array, required: true },
   },
   emits: ['select'],
   data: () => ({ statusIcons, loading: false, failed: false, request: 0 }),
   computed: {
     ...mapState('store', ['api', 'seasons', 'language', 'now']),
-    ...mapGetters('store', ['titleByAnimeId']),
+    ...mapGetters('store', ['titleByAnimeId', 'hasFilters', 'matchesFilters']),
     cached() {
       return this.seasons[this.season.key];
     },
@@ -143,18 +136,8 @@ export default {
     next() {
       return this.options[this.options.findIndex((item) => item.key === this.season.key) + 1];
     },
-    formats() {
-      const types = [...new Set(this.items.map((item) => item.media_type).filter(Boolean))];
-      return [
-        { value: '', label: this.$t('schedule.formats') },
-        ...types.map((value) => ({ value, label: formatType(value, this.$t) })),
-      ];
-    },
-    format() {
-      return this.formats.find((item) => item.value === this.$route.query.format)?.value || '';
-    },
     groups() {
-      return seasonalGroups(this.items, this.season, this.format);
+      return seasonalGroups(this.items.filter(this.matchesFilters), this.season, this.onlyMine);
     },
   },
   watch: {
@@ -176,9 +159,6 @@ export default {
     },
     seasonLabel(season) {
       return this.$t('schedule.' + season.name) + ' ' + season.year;
-    },
-    selectFormat(format) {
-      this.$router.replace({ query: { ...this.$route.query, format: format || undefined } });
     },
     async load() {
       if (this.cached && Date.now() - this.cached.updatedAt < 3600000) return;
@@ -215,10 +195,6 @@ export default {
     font-size: 0.875rem;
     opacity: 0.8;
   }
-  .format-picker {
-    margin-left: auto;
-    min-width: min(100%, 220px);
-  }
   .season-date {
     gap: 6px;
     color: #ffd3f5;
@@ -244,11 +220,6 @@ export default {
     .season-name,
     .season-year {
       font-size: clamp(0.7rem, 3.35vw, 0.9rem);
-    }
-    .format-picker {
-      order: -1;
-      width: 100%;
-      margin-bottom: 6px;
     }
   }
 }

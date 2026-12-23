@@ -8,6 +8,7 @@ export const statusIcons = {
   completed: 'library_add_check',
 };
 export const listStatuses = Object.keys(statusIcons);
+export const trackingStatuses = ['watching', 'on_hold', 'plan_to_watch'];
 
 export function relatedSeasons(anime) {
   const seen = new Set([anime.id]);

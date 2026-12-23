@@ -15,7 +15,8 @@ export function scheduleWeek(entries, today) {
   return days;
 }
 
-export function scheduleLinks(lists, titleById) {
+export function scheduleLinks(lists, titleById, seasonItems = []) {
+  const season = new Map(seasonItems.map((item) => [item.id, item]));
   const byId = new Map();
   const byTitle = new Map();
   for (const anime of Object.values(lists).flat()) {
@@ -35,6 +36,8 @@ export function scheduleLinks(lists, titleById) {
     const title = (id && titleById(id)) || anime?.title || entry.title;
     return {
       title,
+      type: anime?.type || season.get(id)?.media_type || entry.type,
+      genres: anime?.genres || season.get(id)?.genres || entry.genres,
       status: anime?.status?.replaceAll('-', '_'),
       cover: entry.cover || anime?.cover,
       to: id ? { name: 'anime', params: { id } } : { name: 'search', query: { q: title } },

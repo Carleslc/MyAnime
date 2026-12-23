@@ -102,3 +102,10 @@ test('a second process can reuse a recent Redis snapshot', async () => {
   const cached = createCalendar(redis, () => assert.fail('should not fetch'));
   assert.deepEqual(await cached(), expected);
 });
+
+test('includes filtering metadata even without a MAL ID', async () => {
+  const media = { ...row.media, idMal: null, format: 'TV_SHORT', genres: ['Sci-Fi', 'Action'] };
+  const result = await retrieve(now, async () => page([{ ...row, media }]));
+  assert.equal(result.airingAnimes[0].type, 'tv_short');
+  assert.deepEqual(result.airingAnimes[0].genres, media.genres);
+});

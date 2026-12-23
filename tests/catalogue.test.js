@@ -124,3 +124,26 @@ it('keeps only direct prequels and sequels, with no duplicates or self links', (
   ).toEqual([prequel, sequel]);
   expect(relatedSeasons(anime)).toEqual([]);
 });
+
+it('deletes the authenticated list entry and clears badges only after MAL confirms it', async () => {
+  const api = new MyAnimeList();
+  api.authenticated = vi.fn();
+  api.axios.delete = vi.fn().mockResolvedValue({ status: 204 });
+  const item = () => ({ ...anime, my_list_status: { status: 'watching' } });
+  const state = {
+    api, username: 'test', loading: 0, catalogue: { items: [item()] }, calendarLists: {},
+    seasons: { winter: { items: [item()] } }, animes: { watching: [item()] },
+  };
+  const ctx = { state, commit: (key, payload) => mutations[key](state, payload), dispatch: vi.fn() };
+  vi.spyOn(api, 'removeFromList').mockResolvedValueOnce({ ok: false });
+  expect(await actions.removeFromList(ctx, anime.id)).toBe(false);
+  expect(state.catalogue.items[0].my_list_status.status).toBe('watching');
+  expect(await actions.removeFromList(ctx, anime.id)).toBe(true);
+  expect(api.authenticated).toHaveBeenCalledOnce();
+  expect(api.axios.delete).toHaveBeenCalledWith('/v2/anime/21/my_list_status');
+  expect(state.catalogue.items[0].my_list_status).toBeUndefined();
+  expect(state.seasons.winter.items[0].my_list_status).toBeUndefined();
+  expect(state.calendarLists).toBeNull();
+  expect(state.animes.watching).toEqual([]);
+  expect(ctx.dispatch).toHaveBeenCalledExactlyOnceWith('fetchAnimes');
+});

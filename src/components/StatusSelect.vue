@@ -18,11 +18,23 @@
         {{ caption }}
       </q-tooltip>
     </template>
+    <template v-if="resetLabel" #append>
+      <q-btn
+        flat
+        round
+        dense
+        icon="close"
+        size="sm"
+        :aria-label="resetLabel"
+        @mousedown.prevent
+        @click.stop="selected = and ? [] : options.map(optValue)"
+      />
+    </template>
     <template v-if="selected.length === allSelected" v-slot:selected>
       {{ $t(allTag) }}
     </template>
     <template v-else v-slot:selected>
-      {{ options.filter(isSelected).map(label).join(', ') }}
+      {{ options.filter(isSelected).map(label).join(', ') || $t('none') }}
     </template>
   </q-select>
 </template>
@@ -45,6 +57,7 @@ export default {
       type: String,
       default: '',
     },
+    resetLabel: String,
     caption: {
       type: String,
       default: '',

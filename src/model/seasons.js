@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { trackingStatuses } from './catalogue';
 
 const seasons = [
   { name: 'winter', icon: 'ac_unit' },
@@ -31,10 +32,10 @@ function releaseOrder({ start_date: date }) {
   return date ? date.replaceAll('-', '').padEnd(8, '9') : '99999999';
 }
 
-export function seasonalGroups(items, season, format) {
+export function seasonalGroups(items, season, onlyMine = false) {
   const groups = { upcoming: [], airing: [], finished: [], continuing: [] };
   for (const anime of items) {
-    if (format && anime.media_type !== format) continue;
+    if (onlyMine && !trackingStatuses.includes(anime.my_list_status?.status)) continue;
     const start = anime.start_season;
     if (anime.status === 'not_yet_aired') groups.upcoming.push(anime);
     else if (start && (start.year !== season.year || start.season !== season.name)) groups.continuing.push(anime);

@@ -131,3 +131,37 @@ it('steps within the episode range and saves the total when completed', async ()
   expect(persist).toHaveBeenCalledTimes(2);
   expect(persist).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'completed', episodes: 24 }));
 });
+
+it('removes only after a pending write and never re-adds on blur or navigation', async () => {
+  vi.useFakeTimers();
+  const { editor, persist, anime } = setup();
+  const slow = Promise.withResolvers();
+  persist.mockReturnValueOnce(slow.promise);
+  const remove = vi.fn().mockResolvedValue(true);
+  editor.changeStatus('on_hold');
+  editor.changeEpisodes(7);
+  const removing = editor.remove(remove);
+  expect(remove).not.toHaveBeenCalled();
+  await editor.flush();
+  slow.resolve({ status: 'on_hold', num_episodes_watched: 3 });
+  expect(await removing).toBe(true);
+  await vi.runAllTimersAsync();
+  await editor.flush();
+  expect(persist).toHaveBeenCalledOnce();
+  expect(remove).toHaveBeenCalledExactlyOnceWith(anime.id);
+  expect(anime.my_list_status).toBeUndefined();
+  expect(editor.status).toBeNull();
+  expect(editor.episodes).toBe(0);
+  await editor.changeStatus('watching');
+  expect(editor.status).toBe('watching');
+});
+
+it('keeps the previous progress if removal fails and ignores unlisted titles', async () => {
+  const remove = vi.fn().mockResolvedValue(false);
+  const { editor } = setup();
+  await editor.remove(remove);
+  expect(editor.status).toBe('watching');
+  expect(editor.episodes).toBe(3);
+  await setup(null).editor.remove(remove);
+  expect(remove).toHaveBeenCalledOnce();
+});

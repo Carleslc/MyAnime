@@ -1,9 +1,16 @@
+import { animeTypes, matchesFilters } from '@/model/filters';
 import { getField } from 'vuex-map-fields';
 import { isBlank } from '@/utils/strings';
 import { providersFor } from '@/model/providers';
 
 export default {
   getField,
+  matchesFilters(state) {
+    return (anime) => matchesFilters(state, anime);
+  },
+  hasFilters({ typeFilter, genreFilter }) {
+    return typeFilter.length !== animeTypes.length || genreFilter.length > 0;
+  },
   animesFilterByStatus({ animes, status }) {
     return animes[status];
   },

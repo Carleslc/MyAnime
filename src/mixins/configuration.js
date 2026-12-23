@@ -1,54 +1,12 @@
+import { animeTypes, genreKeys } from '@/model/filters';
+import { formatType } from '@/model/catalogue';
 import { providers, restoreProviders } from '@/model/providers';
 import { browserLanguage, i18n, languagePacks } from '@/boot/i18n';
 import { is } from 'quasar';
 import { mapFields } from 'vuex-map-fields';
 
 function newConfig() {
-  const genres = [
-    { label: i18n.t('genres.action'), value: 'action' },
-    { label: i18n.t('genres.adventure'), value: 'adventure' },
-    { label: i18n.t('genres.cars'), value: 'cars' },
-    { label: i18n.t('genres.comedy'), value: 'comedy' },
-    { label: i18n.t('genres.dementia'), value: 'dementia' },
-    { label: i18n.t('genres.demons'), value: 'demons' },
-    { label: i18n.t('genres.drama'), value: 'drama' },
-    { label: i18n.t('genres.ecchi'), value: 'ecchi' },
-    { label: i18n.t('genres.fantasy'), value: 'fantasy' },
-    { label: i18n.t('genres.game'), value: 'game' },
-    { label: i18n.t('genres.harem'), value: 'harem' },
-    { label: i18n.t('genres.hentai'), value: 'hentai' },
-    { label: i18n.t('genres.historical'), value: 'historical' },
-    { label: i18n.t('genres.horror'), value: 'horror' },
-    { label: i18n.t('genres.josei'), value: 'josei' },
-    { label: i18n.t('genres.kids'), value: 'kids' },
-    { label: i18n.t('genres.magic'), value: 'magic' },
-    { label: i18n.t('genres.martialArts'), value: 'martial arts' },
-    { label: i18n.t('genres.mecha'), value: 'mecha' },
-    { label: i18n.t('genres.military'), value: 'military' },
-    { label: i18n.t('genres.music'), value: 'music' },
-    { label: i18n.t('genres.mystery'), value: 'mystery' },
-    { label: i18n.t('genres.parody'), value: 'parody' },
-    { label: i18n.t('genres.police'), value: 'police' },
-    { label: i18n.t('genres.psychological'), value: 'psychological' },
-    { label: i18n.t('genres.romance'), value: 'romance' },
-    { label: i18n.t('genres.samurai'), value: 'samurai' },
-    { label: i18n.t('genres.school'), value: 'school' },
-    { label: i18n.t('genres.scifi'), value: 'sci-fi' },
-    { label: i18n.t('genres.seinen'), value: 'seinen' },
-    { label: i18n.t('genres.shoujo'), value: 'shoujo' },
-    { label: i18n.t('genres.shoujoAi'), value: 'shoujo ai' },
-    { label: i18n.t('genres.shounen'), value: 'shounen' },
-    { label: i18n.t('genres.shounenAi'), value: 'shounen ai' },
-    { label: i18n.t('genres.sliceOfLife'), value: 'slice of life' },
-    { label: i18n.t('genres.space'), value: 'space' },
-    { label: i18n.t('genres.sports'), value: 'sports' },
-    { label: i18n.t('genres.superPower'), value: 'super power' },
-    { label: i18n.t('genres.supernatural'), value: 'supernatural' },
-    { label: i18n.t('genres.thriller'), value: 'thriller' },
-    { label: i18n.t('genres.vampire'), value: 'vampire' },
-    { label: i18n.t('genres.yaoi'), value: 'yaoi' },
-    { label: i18n.t('genres.yuri'), value: 'yuri' },
-  ];
+  const genres = Array.from(genreKeys, ([value, key]) => ({ value, label: i18n.t('genres.' + key) }));
   genres.sort((a, b) => a.label.localeCompare(b.label));
   return Object.freeze({
     genres,
@@ -56,14 +14,7 @@ function newConfig() {
       { label: i18n.t('alreadyAired'), value: 'already-aired' },
       { label: i18n.t('notYetAired'), value: 'not-yet-aired' },
     ],
-    animeTypes: [
-      { label: 'TV', value: 'tv' },
-      { label: 'OVA', value: 'ova' },
-      { label: i18n.t('movie'), value: 'movie' },
-      { label: i18n.t('special'), value: 'special' },
-      { label: 'ONA', value: 'ona' },
-      { label: i18n.t('music'), value: 'music' },
-    ],
+    animeTypes: animeTypes.map((value) => ({ value, label: formatType(value, i18n.t) })),
     statuses: {
       watching: {
         label: i18n.t('status.watching'),

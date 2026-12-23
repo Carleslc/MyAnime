@@ -12,6 +12,7 @@ export function createListEditor(anime, persist, onSaved) {
     status: anime.my_list_status?.status ?? null,
     episodes: anime.my_list_status?.num_episodes_watched ?? 0,
     saving: false,
+    removing: false,
     get completedWithTotal() {
       return this.status === 'completed' && Boolean(total);
     },
@@ -35,6 +36,25 @@ export function createListEditor(anime, persist, onSaved) {
       clearTimeout(timer);
       timer = setTimeout(flush, 1000);
     },
+    async remove(removeFromList) {
+      if (disposed || editor.removing || !anime.my_list_status?.status) return false;
+      editor.removing = true;
+      queued = false;
+      clearTimeout(timer);
+      try {
+        // Finish a write already sent to MAL before deleting. Never re-add on blur or navigation.
+        await pending;
+        if (disposed) return false;
+        const removed = await removeFromList(anime.id);
+        if (!removed || disposed) return false;
+        anime.my_list_status = undefined;
+        return true;
+      } finally {
+        editor.removing = false;
+        editor.status = anime.my_list_status?.status ?? null;
+        editor.episodes = anime.my_list_status?.num_episodes_watched ?? 0;
+      }
+    },
     flush,
     dispose() {
       disposed = true;
@@ -44,7 +64,7 @@ export function createListEditor(anime, persist, onSaved) {
 
   function flush() {
     clearTimeout(timer);
-    if (disposed || !editor.valid) return;
+    if (disposed || editor.removing || !editor.valid) return;
     if (pending) {
       queued = true;
       return pending;
