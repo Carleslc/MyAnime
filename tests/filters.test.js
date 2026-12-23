@@ -42,27 +42,30 @@ it('uses MAL metadata for tracked or seasonal anime, then falls back to AniList'
   expect(lookup({ ...entry, malId: 3 })).toMatchObject(entry);
 });
 
-it('keeps Rx independent from genre matches and recognises each data source', () => {
+it('keeps R18+ independent from genre matches and recognises each data source', () => {
   const filters = { typeFilter: animeTypes, genreFilter: ['action'] };
   for (const anime of [
     { rating: 'rx', genres: [{ name: 'Action' }] },
     { isAdult: true, genres: ['Action'] },
     { genres: ['action', 'hentai'] },
+    { rating: 'r+', genres: ['action', 'erotica'] },
+    { genres: [{ name: 'Action' }, { name: 'Erotica' }] },
     { genres: [{ name: 'Hentai' }, { name: 'Action' }] },
   ]) {
     expect(visibleRating(anime)).toBe(false);
     expect(matchesFilters(filters, anime)).toBe(false);
     expect(matchesFilters({ ...filters, showRx: true }, anime)).toBe(true);
   }
-  expect(visibleRating({ rating: 'r+', genres: ['Erotica'] })).toBe(true);
+  expect(visibleRating({ rating: 'r+', genres: ['Ecchi'] })).toBe(true);
   expect(visibleRating({ rating: 'rx' })).toBe(false);
   expect(visibleRating({ isAdult: true })).toBe(false);
 });
 
-it('treats every available genre as unrestricted with Rx on or off', () => {
+it('treats every available genre as unrestricted with R18+ on or off', () => {
   for (const showRx of [true, false]) {
     const genreFilter = [...availableGenres(showRx).keys()];
     expect(genreFilter.includes('hentai')).toBe(showRx);
+    expect(genreFilter.includes('erotica')).toBe(showRx);
     expect(hasGenreFilter({ genreFilter, showRx })).toBe(false);
     expect(hasGenreFilter({ genreFilter: genreFilter.slice(1), showRx })).toBe(true);
   }

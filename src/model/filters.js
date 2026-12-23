@@ -5,8 +5,8 @@ export const animeTypes = ['tv', 'movie', 'special', 'ova', 'ona', 'music', 'pv'
 // MAL supplies English genre names. Keep the same lowercase values as saved filters.
 export const genreKeys = new Map(Object.entries(en.genres).map(([key, name]) => [name.toLowerCase(), key]));
 
-const generalGenres = new Map(genreKeys);
-generalGenres.delete('hentai');
+const adultGenres = new Set(['hentai', 'erotica']);
+const generalGenres = new Map([...genreKeys].filter(([name]) => !adultGenres.has(name)));
 
 export function availableGenres(showRx) {
   return showRx ? genreKeys : generalGenres;
@@ -19,7 +19,7 @@ function genreName(item) {
 export function visibleRating(anime, showRx) {
   if (showRx) return true;
   if (anime.isAdult || anime.rating?.toLowerCase() === 'rx') return false;
-  return !anime.genres?.some((item) => genreName(item) === 'hentai');
+  return !anime.genres?.some((item) => adultGenres.has(genreName(item)));
 }
 
 export function normalizeType(type) {

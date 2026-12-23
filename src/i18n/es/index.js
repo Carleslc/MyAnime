@@ -107,7 +107,7 @@ export default {
     onHold: 'En espera',
     planToWatch: 'En un futuro'
   },
-  showRx: 'Mostrar contenido Rx (18+)',
+  showRx: 'Mostrar contenido R18+',
   genre: 'Género',
   genres: {
     action: 'Acción',
