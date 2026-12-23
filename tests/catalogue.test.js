@@ -41,9 +41,10 @@ it('searches without requiring a list entry and keeps pagination separate from t
     expect.objectContaining({
       params: expect.objectContaining({
         q: 'One Piece',
+        nsfw: true,
         offset: 24,
         limit: 24,
-        fields: expect.stringContaining('my_list_status'),
+        fields: expect.stringMatching(/rating,genres,.*my_list_status/),
       }),
     }),
   );

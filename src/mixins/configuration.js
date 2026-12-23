@@ -1,12 +1,12 @@
-import { animeTypes, genreKeys } from '@/model/filters';
+import { animeTypes, availableGenres } from '@/model/filters';
 import { formatType } from '@/model/catalogue';
 import { providers, restoreProviders } from '@/model/providers';
 import { browserLanguage, i18n, languagePacks } from '@/boot/i18n';
 import { is } from 'quasar';
 import { mapFields } from 'vuex-map-fields';
 
-function newConfig() {
-  const genres = Array.from(genreKeys, ([value, key]) => ({ value, label: i18n.t('genres.' + key) }));
+function newConfig(showRx) {
+  const genres = Array.from(availableGenres(showRx), ([value, key]) => ({ value, label: i18n.t('genres.' + key) }));
   genres.sort((a, b) => a.label.localeCompare(b.label));
   return Object.freeze({
     genres,
@@ -45,6 +45,7 @@ export const defaults = {
   providerOrder: {},
   providersByAnimeTitle: {},
   genreFilter: [],
+  showRx: false,
   airingStatusFilter: defaultConfig.airingStatuses.map((status) => status.value),
   typeFilter: defaultConfig.animeTypes.map((type) => type.value),
   titlesByAnimeId: {
@@ -58,12 +59,14 @@ const providerSettings = ['providersByLanguage', 'providersByAnimeTitle'];
 export default {
   data() {
     return {
-      config: defaultConfig,
       hasSavedSettings: false,
     };
   },
   computed: {
     ...mapFields('store', settings),
+    config() {
+      return newConfig(this.showRx);
+    },
     storageKeys() {
       return [...settings, this.api.authKey];
     },
@@ -94,8 +97,14 @@ export default {
         this.hasSavedSettings = this.storageKeys.some(storage.hasItem);
       }, { deep: true });
     }
+    this.cleanGenreFilter();
   },
   methods: {
+    cleanGenreFilter() {
+      const genres = availableGenres(this.showRx);
+      const selected = this.genreFilter.filter((genre) => genres.has(genre));
+      if (selected.length !== this.genreFilter.length) this.genreFilter = selected;
+    },
     resetSettings() {
       const storage = this.$q.localStorage;
       for (const key of this.storageKeys) storage.remove(key);
@@ -105,11 +114,11 @@ export default {
     },
   },
   watch: {
+    showRx: 'cleanGenreFilter',
     language(locale) {
       if (i18n.locale.value !== locale) {
         i18n.locale.value = locale;
         this.$q.lang.set(languagePacks[locale]);
-        this.config = newConfig();
       }
     },
   },

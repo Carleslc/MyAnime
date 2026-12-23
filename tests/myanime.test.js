@@ -129,6 +129,7 @@ it('reads personal dates independently from the premiere', async () => {
           node: {
             id: 21,
             title: 'One Piece',
+            rating: 'pg_13',
             media_type: 'tv',
             main_picture: {},
             genres: [],
@@ -143,6 +144,7 @@ it('reads personal dates independently from the premiere', async () => {
   const [anime] = await api.getAnimes('sample');
   expect(decodeURIComponent(api.get.mock.calls[0][0])).toContain('alternative_titles{en,ja,synonyms}');
   expect(decodeURIComponent(api.get.mock.calls[0][0])).toMatch(/my_list_status\{[^}]*start_date,finish_date/);
+  expect(anime.rating).toBe('pg_13');
   expect(anime.watchStartDate).toBe('2026-01-01');
   expect(anime.watchFinishDate).toBe('2026-01-02');
   expect(anime.airingDate.year).toBe(1999);

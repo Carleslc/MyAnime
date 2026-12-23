@@ -18,6 +18,7 @@ function parseAnimes(animes) {
       cover: anime.main_picture?.medium || '/chibi.png',
       status: anime.my_list_status.status.replace(/_/g, '-'),
       type: normalizeType(anime.media_type),
+      rating: anime.rating,
       genres: (anime.genres || []).map((genre) => genre.name.toLowerCase()),
       lastWatchedEpisode: anime.my_list_status.num_episodes_watched,
       startDate: anime.start_date,
@@ -168,8 +169,10 @@ export class MyAnimeList extends API {
     const data = await this.catalogue('/anime', {
       q,
       offset,
+      // MAL's NSFW switch also excludes some non-Rx titles. Filter ratings in the UI.
+      nsfw: true,
       limit: 24,
-      fields: 'main_picture,media_type,start_date,num_episodes,mean,my_list_status{status}',
+      fields: 'main_picture,media_type,rating,genres,start_date,num_episodes,mean,my_list_status{status}',
     });
     return { items: data.data.map(({ node }) => node), more: Boolean(data.paging?.next && data.data.length) };
   }
@@ -179,8 +182,9 @@ export class MyAnimeList extends API {
     let offset = 0;
     while (true) {
       const { data, paging } = await this.catalogue(`/anime/season/${year}/${name}`, {
+        nsfw: true,
         sort: 'anime_num_list_users',
-        fields: 'main_picture,media_type,genres,start_date,start_season,status,studios,my_list_status{status}',
+        fields: 'main_picture,media_type,rating,genres,start_date,start_season,status,studios,my_list_status{status}',
         limit: 500,
         offset,
       }).catch((error) => {
@@ -220,8 +224,9 @@ export class MyAnimeList extends API {
           const { data, paging } = await this.catalogue('/users/@me/animelist', {
             status,
             offset,
+            nsfw: true,
             limit: 1000,
-            fields: 'alternative_titles{en,ja,synonyms},main_picture,media_type,genres',
+            fields: 'alternative_titles{en,ja,synonyms},main_picture,media_type,rating,genres',
           });
           const count = entries.size;
           for (const { node } of data) {
@@ -230,6 +235,7 @@ export class MyAnimeList extends API {
               title: node.title,
               alternativeTitles: node.alternative_titles,
               type: node.media_type,
+              rating: node.rating,
               genres: node.genres,
               cover: node.main_picture?.medium,
               status,
@@ -266,6 +272,7 @@ export class MyAnimeList extends API {
     const currentOffset = this.getCurrentOffset(username, status, next);
 
     const filters = {
+      nsfw: true,
       sort: 'list_updated_at',
       offset: currentOffset.offset,
       limit: 50,
@@ -275,6 +282,7 @@ export class MyAnimeList extends API {
         'alternative_titles{en,ja,synonyms}',
         'main_picture',
         'media_type',
+        'rating',
         'genres',
         'status',
         'start_date',

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { animeTypes, genreKeys, matchesFilters } from '@/model/filters';
+import { animeTypes, availableGenres, genreKeys, hasGenreFilter, matchesFilters, visibleRating } from '@/model/filters';
 import { scheduleLinks } from '@/model/schedule';
 import es from '@/i18n/es';
 
@@ -40,4 +40,37 @@ it('uses MAL metadata for tracked or seasonal anime, then falls back to AniList'
   expect(lookup(entry)).toMatchObject({ type: 'tv', genres: ['detective'], status: 'watching' });
   expect(lookup({ ...entry, malId: 2 })).toMatchObject({ type: 'tv', genres: season[0].genres });
   expect(lookup({ ...entry, malId: 3 })).toMatchObject(entry);
+});
+
+it('keeps Rx independent from genre matches and recognises each data source', () => {
+  const filters = { typeFilter: animeTypes, genreFilter: ['action'] };
+  for (const anime of [
+    { rating: 'rx', genres: [{ name: 'Action' }] },
+    { isAdult: true, genres: ['Action'] },
+    { genres: ['action', 'hentai'] },
+    { genres: [{ name: 'Hentai' }, { name: 'Action' }] },
+  ]) {
+    expect(visibleRating(anime)).toBe(false);
+    expect(matchesFilters(filters, anime)).toBe(false);
+    expect(matchesFilters({ ...filters, showRx: true }, anime)).toBe(true);
+  }
+  expect(visibleRating({ rating: 'r+', genres: ['Erotica'] })).toBe(true);
+  expect(visibleRating({ rating: 'rx' })).toBe(false);
+  expect(visibleRating({ isAdult: true })).toBe(false);
+});
+
+it('treats every available genre as unrestricted with Rx on or off', () => {
+  for (const showRx of [true, false]) {
+    const genreFilter = [...availableGenres(showRx).keys()];
+    expect(genreFilter.includes('hentai')).toBe(showRx);
+    expect(hasGenreFilter({ genreFilter, showRx })).toBe(false);
+    expect(hasGenreFilter({ genreFilter: genreFilter.slice(1), showRx })).toBe(true);
+  }
+});
+
+it('carries MAL ratings from list and season matches into weekly filtering', () => {
+  const lookup = scheduleLinks({ watching: [{ id: 1, title: 'A', rating: 'rx' }] }, () => null, [
+    { id: 2, rating: 'rx' },
+  ]);
+  for (const malId of [1, 2]) expect(visibleRating(lookup({ malId }))).toBe(false);
 });

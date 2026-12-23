@@ -106,6 +106,8 @@ export default {
     onHold: 'On Hold',
     planToWatch: 'Plan to Watch'
   },
+  showRx: 'Show Rx titles (18+)',
+  rxDescription: 'Include these titles in your lists, calendar and search results. Enable the Hentai genre.',
   genre: 'Genre',
   genres: {
     action: 'Action',

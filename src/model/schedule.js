@@ -38,6 +38,7 @@ export function scheduleLinks(lists, titleById, seasonItems = []) {
     return {
       title,
       type: anime?.type || season.get(id)?.media_type || entry.type,
+      rating: anime?.rating || season.get(id)?.rating || entry.rating,
       genres: anime?.genres || season.get(id)?.genres || entry.genres,
       status: anime?.status?.replaceAll('-', '_'),
       cover: entry.cover || anime?.cover,

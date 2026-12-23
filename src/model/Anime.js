@@ -12,6 +12,7 @@ export class Anime {
    * @param {String} anime.cover - image url
    * @param {String} anime.status - watching, on-hold, plan-to-watch
    * @param {String} anime.type - normalized media type
+   * @param {String?} anime.rating - MyAnimeList age rating
    * @param {String[]} anime.genres - lowercase MyAnimeList genre names
    * @param {Number?} anime.totalEpisodes - anime total episodes
    * @param {String?} anime.startDate - anime start date (yyyy-MM-dd) (JST)
@@ -31,6 +32,7 @@ export class Anime {
     cover,
     status,
     type,
+    rating,
     genres,
     totalEpisodes,
     startDate,
@@ -47,6 +49,7 @@ export class Anime {
     this.cover = cover;
     this.status = status;
     this.type = type;
+    this.rating = rating;
     this.genres = genres;
     this.totalEpisodes = totalEpisodes;
     this.broadcast = broadcast;

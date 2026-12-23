@@ -28,7 +28,7 @@
     </q-form>
     <p v-if="!query || (input && !valid)" class="search-hint text-center q-mt-md">{{ $t('catalogue.hint') }}</p>
     <q-infinite-scroll
-      v-if="items.length"
+      v-if="items.length || (matches && catalogue.more)"
       :key="query"
       :offset="600"
       :disable="failed || !catalogue.more"
@@ -63,7 +63,7 @@
         <p class="text-center">{{ $t('catalogue.failed') }}</p>
         <q-btn outline :label="$t('catalogue.retry')" @click="load" />
       </template>
-      <span v-else-if="query && !items.length">{{ $t('catalogue.empty') }}</span>
+      <span v-else-if="query && !items.length && !catalogue?.more">{{ $t('catalogue.empty') }}</span>
     </div>
   </section>
 </template>
@@ -71,12 +71,13 @@
 <script>
 import { mapState, mapGetters, mapMutations } from 'vuex';
 import { formatType, statusIcons, statusKey } from '@/model/catalogue';
+import { visibleRating } from '@/model/filters';
 import { AuthenticationNeededException } from '@/utils/errors';
 
 export default {
   data: () => ({ input: '', loading: false, failed: false, request: 0, statusIcons }),
   computed: {
-    ...mapState('store', ['api', 'catalogue', 'userFetched', 'username']),
+    ...mapState('store', ['api', 'catalogue', 'userFetched', 'username', 'showRx']),
     ...mapGetters('store', ['titleByAnimeId']),
     query() {
       const q = this.$route.query.q;
@@ -88,8 +89,11 @@ export default {
     matches() {
       return this.catalogue?.query === this.query && this.catalogue.personal === this.userFetched;
     },
-    items() {
+    results() {
       return this.matches ? this.catalogue.items : [];
+    },
+    items() {
+      return this.results.filter((anime) => visibleRating(anime, this.showRx));
     },
   },
   watch: {
@@ -149,13 +153,13 @@ export default {
         const { items, more } = await this.api.searchAnime(this.query, offset);
         if (request !== this.request) return;
         this.failed = false;
-        const results = new Map([...this.items, ...items].map((item) => [item.id, item]));
+        const results = new Map([...this.results, ...items].map((item) => [item.id, item]));
         this.setCatalogue({
           query: this.query,
           personal: this.userFetched,
           items: [...results.values()],
           offset: offset + items.length,
-          more: more && results.size > this.items.length,
+          more: more && results.size > this.results.length,
         });
       } catch (error) {
         if (request !== this.request) return;

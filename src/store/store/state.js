@@ -21,6 +21,7 @@ export function newState() {
     airingStatusFilter: defaults.airingStatusFilter,
     typeFilter: defaults.typeFilter,
     genreFilter: defaults.genreFilter,
+    showRx: defaults.showRx,
     loading: 0,
     fetched: false,
     userFetched: false,
