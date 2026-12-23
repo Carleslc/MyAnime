@@ -145,7 +145,6 @@
             </q-item-section>
             <q-item-section class="q-pt-md q-px-sm">
               <q-toggle v-model="showRx" dense dark color="accent" :label="$t('showRx')" />
-              <q-item-label caption class="q-pt-xs">{{ $t('rxDescription') }}</q-item-label>
             </q-item-section>
           </div>
           <div class="col-auto row justify-center q-mt-auto full-width">

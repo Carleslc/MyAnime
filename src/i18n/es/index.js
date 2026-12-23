@@ -107,7 +107,6 @@ export default {
     planToWatch: 'En un futuro'
   },
   showRx: 'Mostrar contenido Rx (18+)',
-  rxDescription: 'Incluye estos títulos en tus listas, el calendario y las búsquedas. Habilita el género Hentai.',
   genre: 'Género',
   genres: {
     action: 'Acción',
