@@ -39,6 +39,7 @@ import { translateSynopsis } from '@/model/synopsis';
 const props = defineProps({
   language: { type: String, required: true },
   text: { type: String, required: true },
+  titles: { type: Array, required: true },
 });
 const controller = new AbortController();
 const { signal } = controller;
@@ -79,7 +80,7 @@ async function toggleTranslation() {
       },
     });
     downloading.value = false;
-    translation.value = await translateSynopsis(props.text, (line) => translator.translate(line, { signal }));
+    translation.value = await translateSynopsis(props.text, (line) => translator.translate(line, { signal }), props.titles);
     showTranslation.value = Boolean(translation.value.trim());
     failed.value = !showTranslation.value;
   } catch {

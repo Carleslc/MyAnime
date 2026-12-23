@@ -192,6 +192,7 @@
           v-if="anime.synopsis"
           :key="anime.id + '-' + language"
           :text="anime.synopsis"
+          :titles="titleVariants(anime)"
           :language="language"
         />
         <div v-if="relations.length" class="related-seasons">
@@ -221,6 +222,7 @@ import { DateTime } from 'luxon';
 import { openURL } from 'quasar';
 import { animeFacts, formatDate, isSingleRelease, listStatuses, relatedSeasons, statusIcons, statusKey } from '@/model/catalogue';
 import { genreKeys } from '@/model/filters';
+import { titleVariants } from '@/model/synopsis';
 import { createListEditor } from '@/model/listEditor';
 import { AuthenticationNeededException, notifyError } from '@/utils/errors';
 
@@ -336,6 +338,7 @@ export default {
     this.request++;
   },
   methods: {
+    titleVariants,
     ...mapActions('store', ['saveListStatus', 'removeFromList', 'fetchCalendar']),
     ...mapMutations('store', ['setAuthNeeded']),
     selectStatus(status) {
