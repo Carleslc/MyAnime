@@ -6,6 +6,12 @@ const now = Date.parse('2026-12-21T11:00:00Z') / 1000;
 const row = { airingAt: now, episode: 3, media: { idMal: 42, title: { romaji: 'Series' } } };
 const page = (airingSchedules, hasNextPage = false) => ({ pageInfo: { hasNextPage }, airingSchedules });
 
+test('retains the adult flag even without MAL metadata or genres', async () => {
+  const media = { ...row.media, idMal: null, isAdult: true };
+  const result = await retrieve(now, async () => page([{ ...row, media }]));
+  assert.equal(result.airingAnimes[0].isAdult, true);
+});
+
 test('includes available posters in the same response, even without a MAL ID', async () => {
   const cover = 'https://example.com/poster.jpg';
   const media = { ...row.media, idMal: null, coverImage: { large: cover } };

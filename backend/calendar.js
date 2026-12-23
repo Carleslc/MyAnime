@@ -2,7 +2,7 @@ const { resolveMissingIds } = require('./malLinks');
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
-const CACHE_KEY = 'anime:calendar:anilist:v6';
+const CACHE_KEY = 'anime:calendar:anilist:v7';
 
 const query = `
   query Calendar($page: Int!, $from: Int!, $to: Int!) {
@@ -65,6 +65,7 @@ async function retrieve(now, loadPage = requestPage, search) {
       if (!episodes.has(key) || date < episodes.get(key).date) {
         const entry = { malId, title, episode, date };
         if (!malId && media.id) entry.aniListId = media.id;
+        if (media.isAdult) entry.isAdult = true;
         if (media.format) entry.type = media.format.toLowerCase();
         if (Array.isArray(media.genres)) entry.genres = media.genres;
         if (media.coverImage?.large) entry.cover = media.coverImage.large;
