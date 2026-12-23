@@ -188,10 +188,12 @@
           />
         </section>
 
-        <template v-if="anime.synopsis">
-          <h2>{{ $t('catalogue.synopsis') }}</h2>
-          <p class="synopsis">{{ anime.synopsis }}</p>
-        </template>
+        <anime-synopsis
+          v-if="anime.synopsis"
+          :key="anime.id + '-' + language"
+          :text="anime.synopsis"
+          :language="language"
+        />
         <div v-if="relations.length" class="related-seasons">
           <router-link
             v-for="{ node, relation_type } in relations"
@@ -581,11 +583,6 @@ export default {
     .text-caption {
       color: #ffd3f5;
     }
-  }
-  .synopsis {
-    line-height: 1.65;
-    white-space: pre-line;
-    color: rgba(white, 0.9);
   }
   @media (max-width: 850px) {
     .list-editor form {

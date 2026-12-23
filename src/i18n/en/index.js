@@ -90,6 +90,11 @@ export default {
     invalid: 'Check your episode count. If you have watched every episode, select Completed.',
     play: 'Watch episode {n}',
     synopsis: 'Synopsis',
+    translate: 'Translate',
+    original: 'Show original',
+    googleTranslate: 'Translate with Google',
+    downloadLanguage: 'Downloading the language for on-device translation…',
+    translationFailed: 'On-device translation failed. You can open the text in Google Translate.',
   },
   status: {
     completed: 'Completed',

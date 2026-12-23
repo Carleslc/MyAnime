@@ -90,6 +90,11 @@ export default {
     invalid: 'Revisa el número de episodios. Si los has visto todos, elige Completado.',
     play: 'Ver episodio {n}',
     synopsis: 'Sinopsis',
+    translate: 'Traducir',
+    original: 'Ver original',
+    googleTranslate: 'Traducir con Google',
+    downloadLanguage: 'Descargando el idioma para traducir en este dispositivo…',
+    translationFailed: 'No se ha podido traducir en este dispositivo. Puedes abrir el texto en Google Translate.',
   },
   status: {
     completed: 'Completado',
