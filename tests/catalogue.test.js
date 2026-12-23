@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { MyAnimeList } from '@/api/MyAnimeList';
-import { listChanges, relatedSeasons, validProgress } from '@/model/catalogue';
+import { animeFacts, listChanges, relatedSeasons, validProgress } from '@/model/catalogue';
 import actions from '@/store/store/actions';
 import mutations from '@/store/store/mutations';
 
@@ -9,6 +9,26 @@ vi.mock('@/boot/i18n', () => ({ browserLanguage: 'en', i18n: { locale: { value: 
 
 const today = '2026-12-21';
 const anime = { id: 21, title: 'One Piece', num_episodes: 12 };
+
+it.each(['movie', 'ova', 'special'])('shows a single date and no episode count for a one-off %s', (media_type) => {
+  const release = {
+    media_type, num_episodes: 1, start_date: '2027-08-06', end_date: '2027-08-06', average_episode_duration: 5400,
+  };
+  const facts = animeFacts(release, (key) => ({ movie: 'Película', special: 'Especial' })[key], 'es');
+  expect(facts.dates).toBe('6 ago 2027');
+  expect(facts.duration).toBe('90 min');
+  expect(facts.format).toBe({ movie: 'Película', ova: 'OVA', special: 'Especial' }[media_type]);
+});
+
+it('preserves episode counts, lengths and distinct broadcast dates on series', () => {
+  const series = {
+    ...anime, media_type: 'tv', start_date: '2026-10-07', end_date: '2026-12-30', average_episode_duration: 1440,
+  };
+  expect(animeFacts(series, (_, { n }) => n + ' ep.', 'es')).toEqual({
+    format: 'TV · 12 ep. · 24 min',
+    dates: '7 oct 2026 – 30 dic 2026',
+  });
+});
 
 it('searches without requiring a list entry and keeps pagination separate from the lists', async () => {
   const api = new MyAnimeList();

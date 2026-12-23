@@ -69,6 +69,7 @@ export default {
     retry: 'Reintentar',
     back: 'Volver',
     format: 'Formato',
+    duration: 'Duración',
     dates: 'Emisión',
     studios: 'Estudio',
     currently_airing: 'En emisión',

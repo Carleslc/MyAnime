@@ -217,7 +217,7 @@ import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
 import { nextBroadcast } from '@/model/airing';
 import { DateTime } from 'luxon';
 import { openURL } from 'quasar';
-import { formatDate, formatType, listStatuses, relatedSeasons, statusIcons, statusKey } from '@/model/catalogue';
+import { animeFacts, formatDate, isSingleRelease, listStatuses, relatedSeasons, statusIcons, statusKey } from '@/model/catalogue';
 import { genreKeys } from '@/model/filters';
 import { createListEditor } from '@/model/listEditor';
 import { AuthenticationNeededException, notifyError } from '@/utils/errors';
@@ -267,9 +267,7 @@ export default {
     },
     broadcastHeading() {
       if (!this.premiere) return 'catalogue.upcoming';
-      return this.anime.media_type === 'movie' || this.anime.num_episodes === 1
-        ? 'catalogue.release'
-        : 'catalogue.premiere';
+      return isSingleRelease(this.anime) ? 'catalogue.release' : 'catalogue.premiere';
     },
     showSchedule() {
       return this.premiere || this.anime.status === 'currently_airing';
@@ -317,19 +315,7 @@ export default {
       return options;
     },
     facts() {
-      const a = this.anime;
-      const facts = {
-        format: [
-          formatType(a.media_type, this.$t),
-          a.num_episodes ? this.$t('catalogue.episodes', { n: a.num_episodes }) : null,
-          a.average_episode_duration ? Math.round(a.average_episode_duration / 60) + ' min' : null,
-        ]
-          .filter(Boolean)
-          .join(' · '),
-        dates: [a.start_date, a.end_date].filter(Boolean).map(this.date).join(' – '),
-        studios: a.studios?.map((s) => s.name).join(', '),
-      };
-      return Object.fromEntries(Object.entries(facts).filter(([, value]) => value));
+      return animeFacts(this.anime, this.$t, this.language);
     },
   },
   watch: {

@@ -36,6 +36,28 @@ export function formatType(type, translate) {
   return type?.replaceAll('_', ' ').toUpperCase();
 }
 
+export function isSingleRelease(anime) {
+  return anime.media_type === 'movie' || anime.num_episodes === 1;
+}
+
+export function animeFacts(anime, translate, language) {
+  const single = isSingleRelease(anime);
+  const duration = anime.average_episode_duration ? Math.round(anime.average_episode_duration / 60) + ' min' : null;
+  const format = [formatType(anime.media_type, translate)];
+  if (!single) {
+    if (anime.num_episodes) format.push(translate('catalogue.episodes', { n: anime.num_episodes }));
+    if (duration) format.push(duration);
+  }
+  const dates = [...new Set([anime.start_date, anime.end_date].filter(Boolean))];
+  const facts = {
+    format: format.filter(Boolean).join(' · '),
+    duration: single && duration,
+    dates: dates.map((date) => formatDate(date, language)).join(' – '),
+    studios: anime.studios?.map((studio) => studio.name).join(', '),
+  };
+  return Object.fromEntries(Object.entries(facts).filter(([, value]) => value));
+}
+
 export function validProgress(status, episodes, total) {
   if (!listStatuses.includes(status) || !Number.isInteger(episodes) || episodes < 0) return false;
   if (!total) return true;
