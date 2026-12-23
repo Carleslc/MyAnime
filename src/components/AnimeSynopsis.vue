@@ -34,6 +34,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { translateSynopsis } from '@/model/synopsis';
 
 const props = defineProps({
   language: { type: String, required: true },
@@ -78,7 +79,7 @@ async function toggleTranslation() {
       },
     });
     downloading.value = false;
-    translation.value = await translator.translate(props.text, { signal });
+    translation.value = await translateSynopsis(props.text, (line) => translator.translate(line, { signal }));
     showTranslation.value = Boolean(translation.value.trim());
     failed.value = !showTranslation.value;
   } catch {
