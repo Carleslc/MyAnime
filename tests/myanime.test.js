@@ -338,3 +338,11 @@ it('does not use a separately numbered arc as evidence for its parent series', (
   const entry = { malId: null, seriesMalId: 41409, title: 'Arc', episode: 437, date: '2026-12-27T02:00:00Z' };
   expect(Object.keys(indexCalendar([entry]))).toEqual([]);
 });
+
+it('lists a title once when MAL repeats it as a synonym', () => {
+  const title = 'Tasogare Otome x Amnesia';
+  const en = 'Dusk Maiden of Amnesia';
+  const anime = series({ title, alternativeTitles: { en, synonyms: [title, en] } });
+  expect(anime.titles).toEqual([title, en]);
+  expect(anime.alternativeTitles.synonyms).toEqual([title, en]);
+});

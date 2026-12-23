@@ -63,15 +63,10 @@ export class Anime {
   }
 
   get titles() {
-    const titles = [this.title];
-    if (this.alternativeTitles.en && this.alternativeTitles.en !== this.title) {
-      titles.push(this.alternativeTitles.en);
-    }
-    titles.push(...(this.alternativeTitles.synonyms || []));
+    const { en, synonyms = [] } = this.alternativeTitles || {};
     // Keep provider-specific spellings separate from the synonyms supplied by MAL.
-    const titleWithoutDashes = this.title.replace('-', '');
-    if (!titles.includes(titleWithoutDashes)) titles.push(titleWithoutDashes);
-    return titles;
+    const options = [this.title, en, ...synonyms, this.title.replace('-', '')];
+    return [...new Set(options.filter(Boolean))];
   }
 
   get hasManyEpisodes() {
