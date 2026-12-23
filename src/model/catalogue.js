@@ -43,15 +43,11 @@ export function isSingleRelease(anime) {
 export function animeFacts(anime, translate, language) {
   const single = isSingleRelease(anime);
   const duration = anime.average_episode_duration ? Math.round(anime.average_episode_duration / 60) + ' min' : null;
-  const format = [formatType(anime.media_type, translate)];
-  if (!single) {
-    if (anime.num_episodes) format.push(translate('catalogue.episodes', { n: anime.num_episodes }));
-    if (duration) format.push(duration);
-  }
   const dates = [...new Set([anime.start_date, anime.end_date].filter(Boolean))];
   const facts = {
-    format: format.filter(Boolean).join(' · '),
-    duration: single && duration,
+    format: formatType(anime.media_type, translate),
+    episodeCount: !single && anime.num_episodes,
+    [single ? 'duration' : 'episodeDuration']: duration,
     dates: dates.map((date) => formatDate(date, language)).join(' – '),
     studios: anime.studios?.map((studio) => studio.name).join(', '),
   };

@@ -24,8 +24,10 @@ it('preserves episode counts, lengths and distinct broadcast dates on series', (
   const series = {
     ...anime, media_type: 'tv', start_date: '2026-10-07', end_date: '2026-12-30', average_episode_duration: 1440,
   };
-  expect(animeFacts(series, (_, { n }) => n + ' ep.', 'es')).toEqual({
-    format: 'TV · 12 ep. · 24 min',
+  expect(animeFacts(series, (key) => key, 'es')).toEqual({
+    format: 'TV',
+    episodeCount: 12,
+    episodeDuration: '24 min',
     dates: '7 oct 2026 – 30 dic 2026',
   });
 });

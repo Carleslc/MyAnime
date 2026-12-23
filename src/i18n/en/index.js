@@ -69,6 +69,8 @@ export default {
     retry: 'Retry',
     back: 'Back',
     format: 'Format',
+    episodeCount: 'Episodes',
+    episodeDuration: 'Episode length',
     duration: 'Duration',
     dates: 'Aired',
     studios: 'Studio',
