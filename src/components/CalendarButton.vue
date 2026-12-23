@@ -1,7 +1,7 @@
 <template>
   <item-button
     icon="date_range"
-    :to="{ name: 'calendar' }"
+    :to="{ name: 'calendar', query }"
     active-class="bg-secondary text-white"
     :aria-label="$t('animeCalendar')"
     :label="icon ? '' : $t('animeCalendar')"
@@ -12,6 +12,7 @@
 <script>
 export default {
   props: {
+    query: Object,
     icon: {
       type: Boolean,
       default: false,

@@ -37,7 +37,7 @@
             />
           </div>
           <div class="col-auto row justify-end q-gutter-x-md">
-            <calendar-button icon class="col-shrink gt-xs" />
+            <calendar-button icon class="col-shrink gt-xs" :query="calendarQuery" />
           </div>
         </div>
         <q-btn
@@ -82,7 +82,7 @@
       <q-list v-if="settings" dark class="settings-panel column justify-start full-height no-wrap">
         <avatar size="72px" class="col-auto q-py-md" />
         <q-item-section class="col-auto">
-          <calendar-button @click="settings = false" />
+          <calendar-button :query="calendarQuery" @click="settings = false" />
         </q-item-section>
         <div class="col row q-pt-lg content-between">
           <div class="col-auto full-width q-pl-md q-pr-sm">
@@ -210,6 +210,7 @@ export default {
     return {
       fabGithub,
       scrollbarWidth: scroll.getScrollbarWidth(),
+      calendarQuery: {},
       settings: false,
       info: false,
     };
@@ -225,6 +226,15 @@ export default {
     },
   },
   watch: {
+    $route: {
+      immediate: true,
+      handler(route) {
+        if (route.name === 'calendar') {
+          const { day, season, mine } = route.query;
+          this.calendarQuery = { day, season, mine };
+        }
+      },
+    },
     status() {
       this.updateFetched();
     },
