@@ -7,6 +7,10 @@ export const statusIcons = {
   dropped: 'cancel',
   completed: 'library_add_check',
 };
+export function listNotification(message, completed = false) {
+  return completed ? { message, color: 'positive', icon: statusIcons.completed } : { message, color: 'accent' };
+}
+
 export const listStatuses = Object.keys(statusIcons);
 export const trackingStatuses = ['watching', 'on_hold', 'plan_to_watch'];
 

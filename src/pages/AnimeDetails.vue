@@ -222,7 +222,7 @@ import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
 import { nextBroadcast } from '@/model/airing';
 import { DateTime } from 'luxon';
 import { openURL } from 'quasar';
-import { animeFacts, formatDate, isSingleRelease, listStatuses, relatedSeasons, statusIcons, statusKey } from '@/model/catalogue';
+import { animeFacts, formatDate, isSingleRelease, listNotification, listStatuses, relatedSeasons, statusIcons, statusKey } from '@/model/catalogue';
 import { genreKeys } from '@/model/filters';
 import { titleVariants } from '@/model/synopsis';
 import { createListEditor } from '@/model/listEditor';
@@ -349,7 +349,7 @@ export default {
     },
     async remove() {
       if (await this.editor.remove(this.removeFromList)) {
-        this.$q.notify({ type: 'positive', message: this.$t('catalogue.removed', { title: this.title }) });
+        this.$q.notify(listNotification(this.$t('catalogue.removed', { title: this.title })));
       }
     },
     back() {
@@ -382,8 +382,9 @@ export default {
           });
         }
         if (this.userFetched) {
-          this.editor = createListEditor(this.anime, this.saveListStatus, () => {
-            this.$q.notify({ type: 'positive', message: this.$t('catalogue.saved', { title: this.title }) });
+          this.editor = createListEditor(this.anime, this.saveListStatus, (completed) => {
+            const message = this.$t(completed ? 'completed' : 'catalogue.saved', { title: this.title });
+            this.$q.notify(listNotification(message, completed));
           });
         }
       } catch (error) {

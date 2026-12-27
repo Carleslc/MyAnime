@@ -85,7 +85,7 @@ export function createListEditor(anime, persist, onSaved) {
         if (editor.status !== status || editor.episodes !== episodes) return;
         editor.status = anime.my_list_status?.status ?? null;
         editor.episodes = anime.my_list_status?.num_episodes_watched ?? 0;
-        if (update) onSaved();
+        if (update) onSaved(editor.status === 'completed' && current?.status !== 'completed');
       })
       .finally(() => {
         pending = null;

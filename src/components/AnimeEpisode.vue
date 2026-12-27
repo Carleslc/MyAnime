@@ -120,6 +120,7 @@
 
 <script>
 import { DateTime } from 'luxon';
+import { listNotification } from '@/model/catalogue';
 import { findAiring } from '@/model/airing';
 import { mapGetters, mapState, mapActions } from 'vuex';
 import { notifyError } from 'src/utils/errors';
@@ -235,22 +236,13 @@ export default {
       this.updateEpisode(this.anime)
         .then(({ ok } = {}) => {
           if (ok) {
-            if (completed) {
-              this.$q.notify({
-                message: t('completed', { title: this.title }),
-                color: 'positive',
-              });
-            } else {
-              this.$q.notify({
-                message: t('updated', { title: this.title, episode: this.anime.lastWatchedEpisode }),
-                color: 'primary',
-              });
-              if (status !== 'watching') {
-                this.$q.notify({
-                  message: t('statusChanged', { title: this.title, status: t('status.watching') }),
-                  type: 'info',
-                });
-              }
+            const message = t(completed ? 'completed' : 'updated', {
+              title: this.title,
+              episode: this.anime.lastWatchedEpisode,
+            });
+            this.$q.notify(listNotification(message, completed));
+            if (!completed && status !== 'watching') {
+              this.$q.notify(listNotification(t('statusChanged', { title: this.title, status: t('status.watching') })));
             }
           }
         })

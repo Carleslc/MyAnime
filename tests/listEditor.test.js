@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { listNotification } from '@/model/catalogue';
 import { createListEditor } from '@/model/listEditor';
 
 function setup(current = { status: 'watching', num_episodes_watched: 3 }) {
@@ -164,4 +165,19 @@ it('keeps the previous progress if removal fails and ignores unlisted titles', a
   expect(editor.episodes).toBe(3);
   await setup(null).editor.remove(remove);
   expect(remove).toHaveBeenCalledOnce();
+});
+
+it('reserves the green check for a confirmed transition to completed', async () => {
+  const { editor, saved } = setup();
+  await editor.changeStatus('on_hold');
+  await editor.changeStatus('completed');
+  await editor.changeStatus('watching');
+  editor.changeEpisodes(1);
+  await editor.flush();
+  expect(saved.mock.calls.map(([completed]) => listNotification('saved', completed))).toEqual([
+    { message: 'saved', color: 'accent' },
+    { message: 'saved', color: 'positive', icon: 'library_add_check' },
+    { message: 'saved', color: 'accent' },
+  ]);
+  expect(listNotification('removed')).toEqual({ message: 'removed', color: 'accent' });
 });

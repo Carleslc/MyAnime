@@ -1,0 +1,1 @@
+import{Yt as e,in as t,on as n,xn as r,z as i}from"./index-bj-EwHAb.js";function a(){let a=r(!1),o=null,s=e();function c(){o!==null&&(clearTimeout(o),o=null,a.value=!1)}return s!==null&&(n(c),t(c)),{isTimeoutPending:a,removeTimeout:c,registerTimeout(e,t){s!==null&&i(s)||(c(),a.value=!0,o=setTimeout(()=>{o=null,a.value=!1,e()},t))}}}export{a as t};
