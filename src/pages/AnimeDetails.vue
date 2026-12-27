@@ -222,7 +222,7 @@ import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
 import { nextBroadcast } from '@/model/airing';
 import { DateTime } from 'luxon';
 import { openURL } from 'quasar';
-import { animeFacts, formatDate, isSingleRelease, listNotification, listStatuses, relatedSeasons, statusIcons, statusKey } from '@/model/catalogue';
+import { animeFacts, formatDate, isSingleRelease, listNotification, listStatuses, relatedSeasons, statusIcons, statusKey, statusNotification } from '@/model/catalogue';
 import { genreKeys } from '@/model/filters';
 import { titleVariants } from '@/model/synopsis';
 import { createListEditor } from '@/model/listEditor';
@@ -382,9 +382,12 @@ export default {
           });
         }
         if (this.userFetched) {
-          this.editor = createListEditor(this.anime, this.saveListStatus, (completed) => {
-            const message = this.$t(completed ? 'completed' : 'catalogue.saved', { title: this.title });
-            this.$q.notify(listNotification(message, completed));
+          this.editor = createListEditor(this.anime, this.saveListStatus, (status, episode) => {
+            this.$q.notify(
+              status
+                ? statusNotification(this.$t, this.title, status)
+                : listNotification(this.$t('updated', { title: this.title, episode })),
+            );
           });
         }
       } catch (error) {

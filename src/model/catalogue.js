@@ -7,8 +7,15 @@ export const statusIcons = {
   dropped: 'cancel',
   completed: 'library_add_check',
 };
-export function listNotification(message, completed = false) {
-  return completed ? { message, color: 'positive', icon: statusIcons.completed } : { message, color: 'accent' };
+
+export function listNotification(message, status) {
+  if (!status) return { message, color: 'primary' };
+  return { message, color: status === 'completed' ? 'positive' : 'primary', icon: statusIcons[status] };
+}
+
+export function statusNotification(t, title, status) {
+  const label = t('status.' + statusKey(status));
+  return listNotification(t('statusChanged', { title, status: label }), status);
 }
 
 export const listStatuses = Object.keys(statusIcons);

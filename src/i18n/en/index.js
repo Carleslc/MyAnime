@@ -90,7 +90,6 @@ export default {
     decrease: 'Decrease episodes watched',
     signIn: 'Sign in to add to your list',
     saving: 'Saving to MyAnimeList',
-    saved: 'Saved {title} to MyAnimeList.',
     invalid: 'Check your episode count. If you have watched every episode, select Completed.',
     play: 'Watch episode {n}',
     synopsis: 'Synopsis',

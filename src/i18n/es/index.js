@@ -90,7 +90,6 @@ export default {
     decrease: 'Reducir episodios vistos',
     signIn: 'Iniciar sesión para añadirlo',
     saving: 'Guardando en MyAnimeList',
-    saved: '{title} se ha guardado en MyAnimeList.',
     invalid: 'Revisa el número de episodios. Si los has visto todos, elige Completado.',
     play: 'Ver episodio {n}',
     synopsis: 'Sinopsis',

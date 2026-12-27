@@ -72,7 +72,8 @@ export function createListEditor(anime, persist, onSaved) {
 
     const { status, episodes } = editor;
     const current = anime.my_list_status;
-    if (status === current?.status && episodes === (current?.num_episodes_watched ?? 0)) return;
+    const previousStatus = current?.status;
+    if (status === previousStatus && episodes === (current?.num_episodes_watched ?? 0)) return;
 
     editor.saving = true;
     pending = persist({ anime, status, episodes })
@@ -85,7 +86,7 @@ export function createListEditor(anime, persist, onSaved) {
         if (editor.status !== status || editor.episodes !== episodes) return;
         editor.status = anime.my_list_status?.status ?? null;
         editor.episodes = anime.my_list_status?.num_episodes_watched ?? 0;
-        if (update) onSaved(editor.status === 'completed' && current?.status !== 'completed');
+        if (update) onSaved(editor.status !== previousStatus ? editor.status : null, editor.episodes);
       })
       .finally(() => {
         pending = null;

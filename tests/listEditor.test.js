@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { listNotification } from '@/model/catalogue';
+import { listNotification, statusNotification } from '@/model/catalogue';
 import { createListEditor } from '@/model/listEditor';
 
 function setup(current = { status: 'watching', num_episodes_watched: 3 }) {
@@ -41,7 +41,7 @@ it('saves once exactly one second after the last digit without needing blur', as
   expect(persist).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(1);
   expect(persist).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ episodes: 12 }));
-  expect(saved).toHaveBeenCalledOnce();
+  expect(saved).toHaveBeenCalledExactlyOnceWith(null, 12);
 });
 
 it('flushes immediately on blur, Enter or navigation without duplicate writes', async () => {
@@ -174,10 +174,21 @@ it('reserves the green check for a confirmed transition to completed', async () 
   await editor.changeStatus('watching');
   editor.changeEpisodes(1);
   await editor.flush();
-  expect(saved.mock.calls.map(([completed]) => listNotification('saved', completed))).toEqual([
-    { message: 'saved', color: 'accent' },
-    { message: 'saved', color: 'positive', icon: 'library_add_check' },
-    { message: 'saved', color: 'accent' },
-  ]);
-  expect(listNotification('removed')).toEqual({ message: 'removed', color: 'accent' });
+  expect(saved.mock.calls).toEqual([['on_hold', 3], ['completed', 24], ['watching', 1]]);
+  expect(listNotification('removed')).toEqual({ message: 'removed', color: 'primary' });
+});
+
+it.each([
+  ['watching', 'watching', 'visibility'],
+  ['on_hold', 'onHold', 'pause'],
+  ['plan_to_watch', 'planToWatch', 'watch_later'],
+  ['dropped', 'dropped', 'cancel'],
+  ['completed', 'completed', 'library_add_check'],
+])('shows the localized %s status and icon', (status, key, icon) => {
+  const t = (id, args) => id === 'statusChanged' ? args.title + ' ' + args.status : id;
+  expect(statusNotification(t, 'Test', status)).toEqual({
+    message: 'Test status.' + key,
+    color: status === 'completed' ? 'positive' : 'primary',
+    icon,
+  });
 });

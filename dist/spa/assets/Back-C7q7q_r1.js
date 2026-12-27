@@ -1,0 +1,1 @@
+import{Gt as e,P as t,Wt as n,dn as r,j as i}from"./index-DVwZwmJ0.js";var a=i({name:`Back`,computed:{home(){return this.$route.path===`/`}},methods:{back(){this.$router.go(-1)}}},[[`render`,function(i,a,o,s,c,l){return l.home?e(``,!0):(r(),n(t,{key:0,round:``,flat:``,icon:`arrow_back`,onClick:a[0]||=e=>l.back()}))}]]);export{a as default};
