@@ -80,13 +80,13 @@ Choose English or Spanish in **Settings** to change the provider menu. You can a
 | --- | --- |
 | Both languages | [MyAnimeList](https://myanimelist.net/), [Crunchyroll](https://www.crunchyroll.com/), [Netflix](https://www.netflix.com/), [Prime Video](https://www.primevideo.com/) |
 | Spanish only | [jkanime](https://jkanime.net/), [TioAnime](https://tioanime.com/), [AnimeAV1](https://animeav1.com/), [MonosChinos](https://monoschinos.st/) |
-| English only | [Animegg](https://www.animegg.org/), [Animeflix.app](https://animeflix.app/), [AnimeHeaven](https://animeheaven.me/), [AniZone](https://anizone.to/), [animepahe](https://animepahe.pw/) |
+| English only | [Animegg](https://www.animegg.org/), [Animeflix.app](https://animeflix.app/), [AnimeHeaven](https://animeheaven.me/), [AniZone](https://anizone.to/), [animepahe](https://animepahe.pw/), [Aniyan](https://aniyan.to/), [Gotaku](https://gotaku.to/), [Miruro](https://miruro.moe/), [Anidap](https://anidap.lol/) |
 
 Drag the six dots on the right of a provider to move it. With the menu open, you can also highlight a provider with the arrow keys and press **Alt + ↑** or **Alt + ↓**. MyAnime saves the order in your browser separately for each language. The same order applies to the toolbar, Settings and individual anime menus. Reordering keeps your selected provider.
 
 Both menus also offer [JustWatch](https://www.justwatch.com/), [YouTube](https://www.youtube.com/), [Google](https://www.google.com/) and [DuckDuckGo](https://duckduckgo.com/). DuckDuckGo appears as **I'm feeling ducky** in English and **Voy a tener suerte** in Spanish.
 
-Some links open an episode directly. Others open a series page or search results. Services may require sign-in, a subscription or a browser check.
+Some links open an episode directly. Others open a series page or search results. Anidap uses AniList IDs, so MyAnime asks AniList for the ID when you open an episode and falls back to a search. Services may require sign-in, a subscription or a browser check.
 
 ## Development
 

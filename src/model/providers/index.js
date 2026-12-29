@@ -1,8 +1,11 @@
 import { openURL } from 'quasar';
+import AniList from '@/api/AniList';
 import MALSync from '@/api/MALSync';
 
 // Estimated hours after broadcast for tracking cards. See README for the sources.
-function provider(label, host, icon, path, { language, offset = 0, resolve } = {}) {
+// resolve builds a direct link from the lookup result, or returns nothing to open episodeUrl instead.
+function provider(label, host, icon, path, { language, offset = 0, resolve, lookup } = {}) {
+  const findSite = lookup || (({ anime, title }) => MALSync.getAnimeSite(label, anime.id, title));
   const url = `https://${host}/`;
   const value = {
     url,
@@ -13,8 +16,8 @@ function provider(label, host, icon, path, { language, offset = 0, resolve } = {
   };
   if (resolve) {
     value.open = async (args) => {
-      const site = await MALSync.getAnimeSite(label, args.anime.id, args.title);
-      openURL(resolve(site) || value.episodeUrl(args));
+      const site = await findSite(args);
+      openURL(resolve(site, args) || value.episodeUrl(args));
     };
   }
   return Object.freeze({ label, value: Object.freeze(value) });
@@ -114,6 +117,15 @@ export const providers = Object.freeze([
       resolve: (site) => /^\d+$/.test(site?.id) && `https://animepahe.pw/a/${site.id}`,
     },
   ),
+  provider('Aniyan', 'aniyan.to', 'aniyan.png', search('search?keyword='), { language: 'en' }),
+  provider('Gotaku', 'gotaku.to', 'gotaku.png', search('browse?q='), { language: 'en' }),
+  // This domain redirects to the current one and keeps the search.
+  provider('Miruro', 'miruro.moe', 'miruro.png', search('search?query='), { language: 'en' }),
+  provider('Anidap', 'anidap.lol', 'anidap.png', search('search?q='), {
+    language: 'en',
+    lookup: ({ anime }) => AniList.getId(anime.id),
+    resolve: (id, { episode }) => id && `https://anidap.lol/watch?id=${id}&ep=${episode}`,
+  }),
   ...searches('es'),
   ...searches('en'),
 ]);

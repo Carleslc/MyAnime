@@ -325,6 +325,9 @@ it('builds HTTPS links and ships every provider icon locally', () => {
   expect(link('es', 'TioAnime')).toBe('https://tioanime.com/ver/one-piece-tv-1');
   expect(link('en', 'AnimeHeaven')).toBe('https://animeheaven.me/search.php?s=One%20Piece');
   expect(link('es', 'MonosChinos')).toBe('https://monoschinos.st/ver/one-piece-1');
+  expect(link('en', 'Aniyan')).toBe('https://aniyan.to/search?keyword=One%20Piece');
+  expect(link('en', 'Gotaku')).toBe('https://gotaku.to/browse?q=One%20Piece');
+  expect(link('en', 'Miruro')).toBe('https://miruro.moe/search?query=One%20Piece');
   expect(link('en', 'Animegg')).toBe('https://www.animegg.org/one-piece-episode-1');
   expect(new URL(link('en', 'Netflix', { ...args, title: 'A & B #2' })).searchParams.get('q')).toBe('A & B #2');
 });
@@ -345,6 +348,22 @@ it('uses a same-provider link or a search when a MALSync entry is obsolete', asy
   await open('animepahe', { id: '4' });
   expect(openURL).toHaveBeenLastCalledWith('https://animepahe.pw/a/4');
   lookup.mockRestore();
+});
+
+it('opens the Anidap episode by AniList ID or searches when there is no match', async () => {
+  const { openURL } = await import('quasar');
+  const { default: aniList } = await import('@/api/AniList');
+  const post = vi.spyOn(aniList.axios, 'post');
+  const { open } = providersFor('en').find((p) => p.label === 'Anidap').value;
+  const args = { anime: series({ id: 25777 }), title: 'Fate/Zero', episode: 3 };
+  post.mockResolvedValueOnce({ data: { data: { Media: { id: 20958 } } } });
+  await open(args);
+  expect(post.mock.lastCall[1].variables).toEqual({ id: 25777 });
+  expect(openURL).toHaveBeenLastCalledWith('https://anidap.lol/watch?id=20958&ep=3');
+  post.mockRejectedValueOnce(new Error('404'));
+  await open(args);
+  expect(openURL).toHaveBeenLastCalledWith('https://anidap.lol/search?q=Fate%2FZero');
+  post.mockRestore();
 });
 
 it('does not use a separately numbered arc as evidence for its parent series', () => {

@@ -1,0 +1,1 @@
+import{Cn as e,V as t,Zt as n,cn as r,on as i}from"./index-DCJjiJUA.js";function a(){let a=e(!1),o=null,s=n();function c(){o!==null&&(clearTimeout(o),o=null,a.value=!1)}return s!==null&&(r(c),i(c)),{isTimeoutPending:a,removeTimeout:c,registerTimeout(e,n){s!==null&&t(s)||(c(),a.value=!0,o=setTimeout(()=>{o=null,a.value=!1,e()},n))}}}export{a as t};
