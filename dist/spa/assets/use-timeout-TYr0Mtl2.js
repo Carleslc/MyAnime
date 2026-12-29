@@ -1,1 +1,0 @@
-import{B as e,Sn as t,Xt as n,an as r,sn as i}from"./index-DVwZwmJ0.js";function a(){let a=t(!1),o=null,s=n();function c(){o!==null&&(clearTimeout(o),o=null,a.value=!1)}return s!==null&&(i(c),r(c)),{isTimeoutPending:a,removeTimeout:c,registerTimeout(t,n){s!==null&&e(s)||(c(),a.value=!0,o=setTimeout(()=>{o=null,a.value=!1,t()},n))}}}export{a as t};

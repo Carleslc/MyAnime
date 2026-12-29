@@ -32,6 +32,8 @@ Open **Search** and enter at least three characters of a title. Browse the grid 
 
 Sign in to set **My list** to Watching, On Hold, Plan to Watch, Completed or Dropped. You can start watching without adding the anime to Plan to Watch first. Status changes sync with MyAnimeList immediately. The episode count syncs one second after you stop typing, or immediately if you press Enter or leave the field. Completed and dropped titles remain searchable. To delete an entry and its saved progress, choose **Remove from my list** in the status menu and confirm.
 
+Below the synopsis, **Related anime** lists prequels and sequels first, then side stories, spin-offs, alternative versions and summaries from MyAnimeList. R18+ titles follow your preference. MyAnimeList only links directly related titles, so **Watch order** opens the whole franchise in order on [Chiaki](https://chiaki.site/).
+
 ## Features
 
 - Cover images and links for the series in which you are interested.

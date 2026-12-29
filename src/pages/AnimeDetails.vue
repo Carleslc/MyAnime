@@ -196,21 +196,47 @@
           :titles="titleVariants(anime)"
           :language="language"
         />
-        <div v-if="relations.length" class="related-seasons">
-          <router-link
-            v-for="{ node, relation_type } in relations"
-            :key="node.id"
-            draggable="false"
-            :to="{ name: 'anime', params: { id: node.id } }"
-            class="related-season row no-wrap items-center"
-          >
-            <q-img :src="node.main_picture?.medium || '/chibi.png'" width="64px" height="90px" alt="" />
-            <div class="col q-px-sm">
-              <div class="text-caption">{{ $t('catalogue.' + relation_type) }}</div>
-              <strong>{{ titleByAnimeId(node.id) || node.title }}</strong>
-            </div>
-          </router-link>
-        </div>
+        <section v-if="relations.length" class="related">
+          <div class="row items-center justify-between">
+            <h2>{{ $t('catalogue.related') }}</h2>
+            <q-btn
+              flat
+              no-caps
+              icon="format_list_numbered"
+              icon-right="open_in_new"
+              draggable="false"
+              :href="watchOrderUrl(anime)"
+              target="_blank"
+              rel="noopener"
+              :label="$t('catalogue.watchOrder')"
+            />
+          </div>
+          <div class="related-list">
+            <router-link
+              v-for="{ node, relation_type } in visibleRelations"
+              :key="node.id"
+              draggable="false"
+              :to="{ name: 'anime', params: { id: node.id } }"
+              class="related-anime row no-wrap items-center"
+            >
+              <q-img :src="node.main_picture?.medium || '/chibi.png'" width="64px" height="90px" alt="" />
+              <div class="col q-px-sm">
+                <div class="text-caption">{{ $t('catalogue.' + relation_type) }}</div>
+                <strong>{{ titleByAnimeId(node.id) || node.title }}</strong>
+                <div class="muted">{{ relationInfo(node) }}</div>
+              </div>
+            </router-link>
+          </div>
+          <q-btn
+            v-if="visibleRelations.length < relations.length"
+            flat
+            no-caps
+            class="full-width q-mt-sm"
+            icon="expand_more"
+            :label="$t('catalogue.showAll', { n: relations.length })"
+            @click="allRelations = true"
+          />
+        </section>
       </article>
     </q-card>
   </div>
@@ -222,7 +248,7 @@ import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
 import { nextBroadcast } from '@/model/airing';
 import { DateTime } from 'luxon';
 import { openURL } from 'quasar';
-import { animeFacts, formatDate, isSingleRelease, listNotification, listStatuses, relatedSeasons, statusIcons, statusKey, statusNotification } from '@/model/catalogue';
+import { animeFacts, formatDate, formatType, isSingleRelease, listNotification, listStatuses, relatedAnime, statusIcons, statusKey, statusNotification, watchOrderUrl } from '@/model/catalogue';
 import { genreKeys } from '@/model/filters';
 import { titleVariants } from '@/model/synopsis';
 import { createListEditor } from '@/model/listEditor';
@@ -237,9 +263,10 @@ export default {
     editor: null,
     confirmingRemoval: false,
     checkingCalendar: false,
+    allRelations: false,
   }),
   computed: {
-    ...mapState('store', ['api', 'username', 'userFetched', 'language', 'calendar', 'now']),
+    ...mapState('store', ['api', 'username', 'userFetched', 'language', 'calendar', 'now', 'showRx']),
     ...mapGetters('store', ['titleByAnimeId', 'providerByAnimeTitle', 'isLoading']),
     id() {
       return this.$route.params.id;
@@ -248,7 +275,10 @@ export default {
       return this.titleByAnimeId(this.anime.id) || this.anime.title;
     },
     relations() {
-      return relatedSeasons(this.anime);
+      return relatedAnime(this.anime, this.showRx);
+    },
+    visibleRelations() {
+      return this.allRelations ? this.relations : this.relations.slice(0, 6);
     },
     aliases() {
       const alt = this.anime.alternative_titles;
@@ -341,6 +371,7 @@ export default {
   },
   methods: {
     titleVariants,
+    watchOrderUrl,
     ...mapActions('store', ['saveListStatus', 'removeFromList', 'fetchCalendar']),
     ...mapMutations('store', ['setAuthNeeded']),
     selectStatus(status) {
@@ -360,6 +391,9 @@ export default {
       const key = genreKeys.get(name.toLowerCase());
       return key ? this.$t('genres.' + key) : name;
     },
+    relationInfo({ media_type, start_date }) {
+      return [formatType(media_type, this.$t), start_date?.slice(0, 4)].filter(Boolean).join(' · ');
+    },
     date(value) {
       return formatDate(value, this.language);
     },
@@ -368,6 +402,7 @@ export default {
       const request = ++this.request;
       this.loading = true;
       this.confirmingRemoval = false;
+      this.allRelations = false;
       this.anime = null;
       this.editor?.dispose();
       this.editor = null;
@@ -572,13 +607,19 @@ export default {
       }
     }
   }
-  .related-seasons {
+  .related {
+    margin-top: 20px;
+    h2 {
+      margin: 0;
+    }
+  }
+  .related-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
     gap: 12px;
-    margin-top: 20px;
+    margin-top: 8px;
   }
-  .related-season {
+  .related-anime {
     background: rgba(white, 0.1);
     color: white;
     text-decoration: none;

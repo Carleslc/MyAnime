@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { visibleRating } from '@/model/filters';
 
 export const statusIcons = {
   watching: 'visibility',
@@ -21,15 +22,35 @@ export function statusNotification(t, title, status) {
 export const listStatuses = Object.keys(statusIcons);
 export const trackingStatuses = ['watching', 'on_hold', 'plan_to_watch'];
 
-export function relatedSeasons(anime) {
+// In display order. Crossovers and promotional shorts (character, other) are left out.
+export const relationTypes = [
+  'prequel',
+  'sequel',
+  'parent_story',
+  'full_story',
+  'side_story',
+  'spin_off',
+  'alternative_version',
+  'alternative_setting',
+  'summary',
+];
+
+export function relatedAnime(anime, showRx) {
   const seen = new Set([anime.id]);
+  const date = ({ node }) => node.start_date || '9999';
   return (anime.related_anime || [])
-    .filter(({ node, relation_type }) => {
-      if (!['prequel', 'sequel'].includes(relation_type) || !node?.id || seen.has(node.id)) return false;
-      seen.add(node.id);
-      return true;
-    })
-    .sort((a, b) => a.relation_type.localeCompare(b.relation_type));
+    .filter(({ node, relation_type }) => relationTypes.includes(relation_type) && node?.id && visibleRating(node, showRx))
+    .sort(
+      (a, b) =>
+        relationTypes.indexOf(a.relation_type) - relationTypes.indexOf(b.relation_type) ||
+        date(a).localeCompare(date(b)),
+    )
+    .filter(({ node }) => !seen.has(node.id) && seen.add(node.id));
+}
+
+// MAL only lists direct relations. Chiaki orders the whole franchise by MAL ID.
+export function watchOrderUrl(anime) {
+  return `https://chiaki.site/?/tools/watch_order/id/${anime.id}`;
 }
 
 export function formatDate(value, language) {

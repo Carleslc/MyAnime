@@ -205,7 +205,8 @@ export class MyAnimeList extends API {
     const anime = await this.catalogue(`/anime/${id}`, {
       fields: [
         'alternative_titles,main_picture,media_type,genres,status,start_date,end_date,broadcast,num_episodes',
-        'synopsis,mean,rank,studios,average_episode_duration,related_anime',
+        'synopsis,mean,rank,studios,average_episode_duration',
+        'related_anime{media_type,rating,genres,start_date}',
         'my_list_status{num_episodes_watched,status,start_date,finish_date,updated_at}',
       ].join(','),
     });

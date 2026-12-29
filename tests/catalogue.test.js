@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import es from '@/i18n/es';
 import en from '@/i18n/en';
 import { MyAnimeList } from '@/api/MyAnimeList';
-import { animeFacts, listChanges, relatedSeasons, validProgress } from '@/model/catalogue';
+import { animeFacts, listChanges, relatedAnime, relationTypes, validProgress, watchOrderUrl } from '@/model/catalogue';
 import actions from '@/store/store/actions';
 import mutations from '@/store/store/mutations';
 
@@ -150,14 +150,46 @@ it('loads every tracking list page without moving the grid offsets', async () =>
   expect(api.offsets).toEqual({});
 });
 
-it('keeps only direct prequels and sequels, with no duplicates or self links', () => {
-  const link = (id, relation_type) => ({ node: { id }, relation_type });
-  const prequel = link(1, 'prequel');
-  const sequel = link(3, 'sequel');
-  expect(
-    relatedSeasons({ id: 2, related_anime: [sequel, link(4, 'other'), link(2, 'sequel'), prequel, prequel] }),
-  ).toEqual([prequel, sequel]);
-  expect(relatedSeasons(anime)).toEqual([]);
+it('orders related anime by relation and date, with no duplicates, self links or minor relations', () => {
+  const link = (id, relation_type, start_date) => ({ node: { id, start_date }, relation_type });
+  const related = relatedAnime({
+    id: 2,
+    related_anime: [
+      link(8, 'summary'),
+      link(7, 'side_story'),
+      link(6, 'side_story', '2027'),
+      link(5, 'side_story', '2026-04-01'),
+      link(3, 'sequel'),
+      link(4, 'other'),
+      link(9, 'character'),
+      link(2, 'sequel'),
+      link(3, 'summary'),
+      link(1, 'prequel'),
+      link(1, 'prequel'),
+    ],
+  });
+  expect(related.map(({ node }) => node.id)).toEqual([1, 3, 5, 6, 7, 8]);
+  expect(related[1].relation_type).toBe('sequel');
+  expect(relatedAnime(anime)).toEqual([]);
+});
+
+it('hides related R18+ titles unless the preference is on', () => {
+  const related_anime = [
+    { node: { id: 3, rating: 'rx' }, relation_type: 'spin_off' },
+    { node: { id: 4, genres: [{ name: 'Hentai' }] }, relation_type: 'sequel' },
+    { node: { id: 5, rating: 'r' }, relation_type: 'sequel' },
+  ];
+  const ids = (showRx) => relatedAnime({ id: 2, related_anime }, showRx).map(({ node }) => node.id);
+  expect(ids(false)).toEqual([5]);
+  expect(ids(true)).toEqual([4, 5, 3]);
+});
+
+it.each([es, en])('translates every relation shown', ({ catalogue }) => {
+  for (const type of relationTypes) expect(catalogue[type]).toBeTruthy();
+});
+
+it('links the watch order by MAL ID', () => {
+  expect(watchOrderUrl({ id: 10087 })).toBe('https://chiaki.site/?/tools/watch_order/id/10087');
 });
 
 it('deletes the authenticated list entry and clears badges only after MAL confirms it', async () => {
