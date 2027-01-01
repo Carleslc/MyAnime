@@ -14,7 +14,6 @@ export default {
   animeCalendar: 'Calendario Anime',
   animeCalendarDescription: 'Emisión semanal y estrenos',
   schedule: {
-    platforms: 'Plataformas: {names}',
     allTypes: 'Mostrar todos los tipos de anime',
     anyGenre: 'Mostrar cualquier género',
     onlyMine: 'Solo mis listas',

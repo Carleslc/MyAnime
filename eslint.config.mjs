@@ -6,7 +6,7 @@ export default [
   js.configs.recommended,
   ...vue.configs['flat/essential'],
   {
-    files: ['netlify/functions/**/*.mjs', 'backend/**/*.mjs'],
+    files: ['netlify/functions/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
   {

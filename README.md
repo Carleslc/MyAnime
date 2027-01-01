@@ -32,7 +32,7 @@ Open **Search** and enter at least three characters of a title. Browse the grid 
 
 Sign in to set **My list** to Watching, On Hold, Plan to Watch, Completed or Dropped. You can start watching without adding the anime to Plan to Watch first. Status changes sync with MyAnimeList immediately. The episode count syncs one second after you stop typing, or immediately if you press Enter or leave the field. Completed and dropped titles remain searchable. To delete an entry and its saved progress, choose **Remove from my list** in the status menu and confirm.
 
-Below the play button, **Official platforms** links to the series on Crunchyroll, Netflix, YouTube and other services listed on [AniList](https://anilist.co/). Availability depends on your region.
+**Official platforms** links to the series on Crunchyroll, Netflix, YouTube and other services listed on [AniList](https://anilist.co/). Availability depends on your region.
 
 Below the synopsis, **Related anime** lists prequels and sequels first, then side stories, spin-offs, alternative versions and summaries from MyAnimeList. R18+ titles follow your preference. MyAnimeList only links directly related titles, so **Watch order** opens the whole franchise in order on [Chiaki](https://chiaki.site/).
 
@@ -53,7 +53,7 @@ MyAnime records the local start date when you mark the first episode as watched 
 
 Open **Anime Calendar** from the toolbar or **Settings** without signing in. Choose **Week** to see the next seven days of episodes in local time.
 
-Choose **Seasons** to browse the current season and the next three on MyAnimeList. Upcoming premieres appear first in date order. When only a month or year is known, the calendar shows that instead of guessing a release day. Active type and genre filters appear next to the day or season heading. Change them there or use × to clear a filter in both the calendar and your lists. In either view, turn on **My lists only** to show just Watching, On Hold and Plan to Watch. Weekly cards show the official platforms listed on AniList. Open a card for details or to add a title to Plan to Watch. Going back restores the selected day or season and scroll position.
+Choose **Seasons** to browse the current season and the next three on MyAnimeList. Upcoming premieres appear first in date order. When only a month or year is known, the calendar shows that instead of guessing a release day. Active type and genre filters appear next to the day or season heading. Change them there or use × to clear a filter in both the calendar and your lists. In either view, turn on **My lists only** to show just Watching, On Hold and Plan to Watch. Open a card for details or to add a title to Plan to Watch. Going back restores the selected day or season and scroll position.
 
 The MyAnime server gets airing times and covers from [AniList](https://anilist.co/). MyAnime matches series by MyAnimeList ID and displays your preferred title. If AniList has no MyAnimeList ID, the server checks the catalogue for a unique matching title or alias and compares release years when known. The app also checks your chosen titles and synonyms in your loaded lists. If it cannot identify a single match, the card opens a title search. If the schedule cannot refresh, you can retry or open [AniChart](https://anichart.net/airing). The last available schedule stays visible while you browse.
 

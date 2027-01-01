@@ -3,6 +3,7 @@ import es from '@/i18n/es';
 import en from '@/i18n/en';
 import { MyAnimeList } from '@/api/MyAnimeList';
 import { animeFacts, listChanges, relatedAnime, relationTypes, validProgress, watchOrderUrl } from '@/model/catalogue';
+import { streamingPlatforms } from '@/model/platforms';
 import actions from '@/store/store/actions';
 import mutations from '@/store/store/mutations';
 
@@ -186,6 +187,21 @@ it('hides related R18+ titles unless the preference is on', () => {
 
 it.each([es, en])('translates every relation shown', ({ catalogue }) => {
   for (const type of relationTypes) expect(catalogue[type]).toBeTruthy();
+});
+
+it('lists each enabled streaming platform once over HTTPS', () => {
+  const link = (site, fields) => ({ site, url: 'http://example.com/' + site, type: 'STREAMING', ...fields });
+  const platforms = streamingPlatforms([
+    link('Crunchyroll', { color: '#F88B24' }),
+    link('Crunchyroll', { url: 'https://example.com/dub' }),
+    link('Official Site', { type: 'INFO' }),
+    link('Hulu', { isDisabled: true }),
+    link('Netflix', { url: 'javascript:0' }),
+    link('Amazon Prime Video'),
+  ]);
+  expect(platforms.map(({ name }) => name)).toEqual(['Crunchyroll', 'Prime Video']);
+  expect(platforms[0]).toMatchObject({ url: 'https://example.com/Crunchyroll', color: '#F88B24' });
+  expect(streamingPlatforms(null)).toEqual([]);
 });
 
 it('links the watch order by MAL ID', () => {

@@ -26,25 +26,6 @@
           <span>{{ $t('catalogue.play', { n: nextEpisode }) }}</span>
           <img draggable="false" :src="provider.value.icon" alt="" width="22" height="22" />
         </tooltip-button>
-        <div v-if="platforms.length" class="platforms" role="group" aria-labelledby="platforms-title">
-          <div id="platforms-title">{{ $t('catalogue.platforms') }}</div>
-          <div class="row">
-            <q-btn
-              v-for="platform in platforms"
-              :key="platform.name"
-              flat
-              no-caps
-              draggable="false"
-              :href="platform.url"
-              target="_blank"
-              rel="noopener"
-            >
-              <platform-icon :platform="platform" />
-              <span>{{ platform.name }}</span>
-            </q-btn>
-          </div>
-          <div class="text-caption muted">{{ $t('catalogue.platformsRegion') }}</div>
-        </div>
         <q-btn
           flat
           class="full-width q-mt-xs"
@@ -57,6 +38,7 @@
           rel="noopener"
           label="MyAnimeList"
         />
+        <official-platforms v-if="platforms.length && !stacked" :platforms="platforms" />
       </aside>
 
       <article>
@@ -208,6 +190,7 @@
           />
         </section>
 
+        <official-platforms v-if="platforms.length && stacked" :platforms="platforms" />
         <anime-synopsis
           v-if="anime.synopsis"
           :key="anime.id + '-' + language"
@@ -264,7 +247,7 @@
 <script>
 import TooltipButton from '@/components/TooltipButton.vue';
 import AniList from '@/api/AniList';
-import { streamingPlatforms } from '../../backend/platforms.mjs';
+import { streamingPlatforms } from '@/model/platforms';
 import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
 import { nextBroadcast } from '@/model/airing';
 import { DateTime } from 'luxon';
@@ -292,6 +275,10 @@ export default {
     ...mapGetters('store', ['titleByAnimeId', 'providerByAnimeTitle', 'isLoading']),
     id() {
       return this.$route.params.id;
+    },
+    // Same breakpoint as the single-column layout below.
+    stacked() {
+      return this.$q.screen.width <= 650;
     },
     title() {
       return this.titleByAnimeId(this.anime.id) || this.anime.title;
@@ -520,19 +507,11 @@ export default {
   aside .tooltip-button {
     margin-top: 16px;
   }
-  .platforms {
+  aside .official-platforms {
     margin-top: 16px;
-    .row {
-      gap: 6px;
-      margin: 6px 0 4px;
-    }
-    .q-btn {
-      padding: 4px 10px 4px 8px;
-      border-radius: 8px;
-      background: rgba(white, 0.1);
-    }
-    .q-btn__content {
-      gap: 8px;
+    h2 {
+      font-size: 1rem;
+      margin: 0;
     }
   }
   .play-episode {
@@ -711,11 +690,6 @@ export default {
     }
     aside.can-watch .q-img {
       grid-row: 1 / 3;
-    }
-    aside > .platforms {
-      grid-column: 1 / -1;
-      order: 1;
-      margin-top: 8px;
     }
     aside .q-img {
       max-width: 140px;
