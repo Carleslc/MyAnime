@@ -1,1 +1,0 @@
-import{I as e,Xt as t,Zt as n,_n as r,z as i}from"./index-BRhyQ87v.js";var a=e({name:`Back`,computed:{home(){return this.$route.path===`/`}},methods:{back(){this.$router.go(-1)}}},[[`render`,function(e,a,o,s,c,l){return l.home?n(``,!0):(r(),t(i,{key:0,round:``,flat:``,icon:`arrow_back`,onClick:a[0]||=e=>l.back()}))}]]);export{a as default};
