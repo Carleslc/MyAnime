@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { adultIds } = require('./malLinks');
 const { retrieve, retrieveWithRatings, createCalendar } = require('./calendar');
+const { streamingPlatforms } = require('./platforms.mjs');
 
 const now = Date.parse('2026-12-21T11:00:00Z') / 1000;
 const row = { airingAt: now, episode: 3, media: { idMal: 42, title: { romaji: 'Series' } } };
@@ -168,4 +169,19 @@ test('uses MAL R18+ genres across the Japanese season boundary without excluding
   const result = await retrieveWithRatings(time, schedule, (from, to) => adultIds(from, to, request));
   assert.deepEqual(seasons, ['/v2/anime/season/2026/fall', '/v2/anime/season/2027/winter']);
   assert.deepEqual(result.airingAnimes.map((entry) => !!entry.isAdult), [true, false, true, true]);
+});
+
+test('lists each enabled streaming platform once, without links', async () => {
+  const link = (site, fields) => ({ site, url: 'http://example.com/' + site, type: 'STREAMING', icon: 'icon', ...fields });
+  const externalLinks = [
+    link('Crunchyroll', { color: '#F88B24' }), link('Crunchyroll', { url: 'https://example.com/dub' }),
+    link('Official Site', { type: 'INFO' }), link('Hulu', { isDisabled: true }), link('Netflix', { url: 'javascript:0' }),
+    link('Amazon Prime Video'),
+  ];
+  const { airingAnimes } = await retrieve(now, async () => page([{ ...row, media: { ...row.media, externalLinks } }]));
+  assert.deepEqual(airingAnimes[0].platforms, [
+    { name: 'Crunchyroll', icon: 'icon', color: '#F88B24' }, { name: 'Prime Video', icon: 'icon', color: undefined },
+  ]);
+  assert.equal(streamingPlatforms(externalLinks)[0].url, 'https://example.com/Crunchyroll');
+  assert.deepEqual(streamingPlatforms(null), []);
 });

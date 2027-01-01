@@ -126,6 +126,15 @@
               <strong class="airing-title ellipsis-3-lines">{{ entry.title }}</strong>
               <div class="airing-episode row items-center justify-between">
                 <q-badge>{{ $t('catalogue.scheduled', { n: entry.episode }) }}</q-badge>
+                <span
+                  v-if="entry.platforms"
+                  class="airing-platforms row no-wrap items-center"
+                  role="img"
+                  :aria-label="$t('schedule.platforms', { names: entry.platforms.map(({ name }) => name).join(', ') })"
+                >
+                  <platform-icon v-for="platform in entry.platforms.slice(0, 3)" :key="platform.name" :platform="platform" />
+                  <template v-if="entry.platforms.length > 3">+{{ entry.platforms.length - 3 }}</template>
+                </span>
                 <q-icon :name="entry.to.name === 'anime' ? 'chevron_right' : 'search'" size="21px" />
               </div>
             </div>
@@ -470,8 +479,14 @@ export default {
     font-weight: 500;
     font-size: 1.05rem;
   }
+  .airing-platforms {
+    gap: 4px;
+    margin-left: auto;
+    font-size: 0.8rem;
+  }
   .airing-episode {
     margin-top: auto;
+    gap: 6px;
     color: rgba(white, 0.75);
     .q-badge {
       border-radius: 6px;

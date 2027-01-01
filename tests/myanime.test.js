@@ -360,8 +360,10 @@ it('opens the Anidap episode by AniList ID or searches when there is no match', 
   await open(args);
   expect(post.mock.lastCall[1].variables).toEqual({ id: 25777 });
   expect(openURL).toHaveBeenLastCalledWith('https://anidap.lol/watch?id=20958&ep=3');
-  post.mockRejectedValueOnce(new Error('404'));
   await open(args);
+  expect(post).toHaveBeenCalledOnce();
+  post.mockRejectedValueOnce(new Error('404'));
+  await open({ ...args, anime: series({ id: 25778 }) });
   expect(openURL).toHaveBeenLastCalledWith('https://anidap.lol/search?q=Fate%2FZero');
   post.mockRestore();
 });

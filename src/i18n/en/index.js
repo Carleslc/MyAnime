@@ -14,6 +14,7 @@ export default {
   animeCalendar: 'Anime Calendar',
   animeCalendarDescription: 'Weekly schedule and seasonal premieres',
   schedule: {
+    platforms: 'Platforms: {names}',
     allTypes: 'Show all anime types',
     anyGenre: 'Show any genre',
     onlyMine: 'My lists only',
@@ -49,6 +50,8 @@ export default {
   alreadyAired: 'Already aired',
   notYetAired: 'Not yet aired',
   catalogue: {
+    platforms: 'Official platforms',
+    platformsRegion: 'Availability depends on your region',
     prequel: 'Prequel',
     sequel: 'Sequel',
     parent_story: 'Parent story',

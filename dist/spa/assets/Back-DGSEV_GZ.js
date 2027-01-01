@@ -1,0 +1,1 @@
+import{I as e,Kt as t,N as n,pn as r,qt as i}from"./index-CM62A31c.js";var a=n({name:`Back`,computed:{home(){return this.$route.path===`/`}},methods:{back(){this.$router.go(-1)}}},[[`render`,function(n,a,o,s,c,l){return l.home?i(``,!0):(r(),t(e,{key:0,round:``,flat:``,icon:`arrow_back`,onClick:a[0]||=e=>l.back()}))}]]);export{a as default};

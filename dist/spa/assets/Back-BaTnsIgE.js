@@ -1,1 +1,0 @@
-import{F as e,Gt as t,Kt as n,M as r,fn as i}from"./index-DCJjiJUA.js";var a=r({name:`Back`,computed:{home(){return this.$route.path===`/`}},methods:{back(){this.$router.go(-1)}}},[[`render`,function(r,a,o,s,c,l){return l.home?n(``,!0):(i(),t(e,{key:0,round:``,flat:``,icon:`arrow_back`,onClick:a[0]||=e=>l.back()}))}]]);export{a as default};

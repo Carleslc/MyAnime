@@ -1,9 +1,10 @@
 const { resolveMissingIds, adultIds } = require('./malLinks');
+const { streamingPlatforms } = require('./platforms.mjs');
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 const WINDOW = 8 * DAY;
-const CACHE_KEY = 'anime:calendar:anilist:v8';
+const CACHE_KEY = 'anime:calendar:anilist:v9';
 
 const query = `
   query Calendar($page: Int!, $from: Int!, $to: Int!) {
@@ -16,6 +17,7 @@ const query = `
           id idMal isAdult format genres startDate { year }
           title { romaji english native }
           coverImage { large }
+          externalLinks { site url type isDisabled icon color }
         }
       }
     }
@@ -70,6 +72,9 @@ async function retrieve(now, loadPage = requestPage, search) {
         if (media.format) entry.type = media.format.toLowerCase();
         if (Array.isArray(media.genres)) entry.genres = media.genres;
         if (media.coverImage?.large) entry.cover = media.coverImage.large;
+        // The card only shows icons. The details page has the links.
+        const platforms = streamingPlatforms(media.externalLinks).map(({ name, icon, color }) => ({ name, icon, color }));
+        if (platforms.length) entry.platforms = platforms;
         episodes.set(key, entry);
         if (!malId && media.id) unlinked.set(media.id, media);
       }

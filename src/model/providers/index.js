@@ -123,8 +123,8 @@ export const providers = Object.freeze([
   provider('Miruro', 'miruro.moe', 'miruro.png', search('search?query='), { language: 'en' }),
   provider('Anidap', 'anidap.lol', 'anidap.png', search('search?q='), {
     language: 'en',
-    lookup: ({ anime }) => AniList.getId(anime.id),
-    resolve: (id, { episode }) => id && `https://anidap.lol/watch?id=${id}&ep=${episode}`,
+    lookup: ({ anime }) => AniList.getMedia(anime.id),
+    resolve: (media, { episode }) => media && `https://anidap.lol/watch?id=${media.id}&ep=${episode}`,
   }),
   ...searches('es'),
   ...searches('en'),
