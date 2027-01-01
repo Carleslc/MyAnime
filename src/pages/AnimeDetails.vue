@@ -451,6 +451,7 @@ export default {
         episode: this.nextEpisode,
         anime: {
           id: this.anime.id,
+          mediaId: this.anime.mediaId,
           title: this.anime.title,
           hasManyEpisodes: this.anime.media_type === 'tv' || this.anime.num_episodes > 1,
         },

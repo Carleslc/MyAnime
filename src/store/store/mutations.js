@@ -1,5 +1,5 @@
 import { updateField } from 'vuex-map-fields';
-import { providersFor } from '@/model/providers';
+import { providersFor, savedProvider } from '@/model/providers';
 import { newState } from './state';
 
 function sorted({ status, animes }) {
@@ -110,13 +110,14 @@ export default {
     providerOrder[language] = labels;
   },
   setProvider(state, provider) {
-    state.providersByLanguage[state.language] = provider;
+    state.providersByLanguage[state.language] = savedProvider(provider);
   },
   setProviderByTitle(state, { title, provider }) {
-    if (provider === state.providersByLanguage[state.language]) {
+    const option = savedProvider(provider);
+    if (option === state.providersByLanguage[state.language]) {
       delete state.providersByAnimeTitle[title];
     } else {
-      state.providersByAnimeTitle[title] = provider;
+      state.providersByAnimeTitle[title] = option;
     }
   },
   setAlternativeTitle(state, { anime, title }) {

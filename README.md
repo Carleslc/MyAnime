@@ -72,11 +72,11 @@ When the calendar server has an [AnimeSchedule.net](https://animeschedule.net/) 
 
 ## Providers and search tools
 
-Choose English or Spanish in **Settings** to change the provider menu. You can also choose a different provider or title for each anime.
+The first provider follows your tracking service. MyAnimeList opens the episode page. AniList and Kitsu open the series page. Choose English or Spanish in **Settings** to change the provider menu. You can also choose a different provider or title for each anime.
 
 | Available in | Providers |
 | --- | --- |
-| Both languages | [MyAnimeList](https://myanimelist.net/), [Crunchyroll](https://www.crunchyroll.com/), [Netflix](https://www.netflix.com/), [Prime Video](https://www.primevideo.com/) |
+| Both languages | Selected tracking service (MyAnimeList, AniList or Kitsu), [Crunchyroll](https://www.crunchyroll.com/), [Netflix](https://www.netflix.com/), [Prime Video](https://www.primevideo.com/) |
 | Spanish only | [jkanime](https://jkanime.net/), [TioAnime](https://tioanime.com/), [AnimeAV1](https://animeav1.com/), [MonosChinos](https://monoschinos.st/) |
 | English only | [Animegg](https://www.animegg.org/), [Animeflix.app](https://animeflix.app/), [AnimeHeaven](https://animeheaven.me/), [AniZone](https://anizone.to/), [animepahe](https://animepahe.pw/), [Aniyan](https://aniyan.to/), [Gotaku](https://gotaku.to/), [Miruro](https://miruro.moe/), [Anidap](https://anidap.lol/) |
 

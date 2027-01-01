@@ -47,11 +47,13 @@ function parseAnimes(animes) {
 }
 
 export class MyAnimeList extends API {
+  static image = '/mal.png';
+
   constructor({ anonymous = false } = {}) {
     super({
       anonymous,
       name: 'MyAnimeList',
-      image: '/mal.png',
+      image: MyAnimeList.image,
       homeUrl: 'https://myanimelist.net/',
       profileUrl: 'https://myanimelist.net/profile/',
       registerUrl: 'https://myanimelist.net/register.php',

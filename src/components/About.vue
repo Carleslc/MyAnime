@@ -15,11 +15,19 @@
       <div class="section">
         <h2>{{ $t('about.how.header') }}</h2>
         <q-btn-toggle
-          no-caps unelevated rounded class="q-mb-sm"
-          :aria-label="$t('tracker')" :model-value="api.name"
-          :options="trackers.map(value => ({ value, label: value }))"
-          color="grey-2" text-color="primary" toggle-color="secondary" toggle-text-color="white"
-          padding="sm" :disable="isLoading" @update:model-value="switchTracker"
+          no-caps
+          unelevated
+          rounded
+          class="about-trackers q-mb-md"
+          :aria-label="$t('tracker')"
+          :model-value="api.name"
+          :options="trackerOptions"
+          color="grey-2"
+          text-color="primary"
+          toggle-color="secondary"
+          toggle-text-color="white"
+          :disable="isLoading"
+          @update:model-value="switchTracker"
         />
         <i18n-t scope="global" keypath="about.how.enterYourUsername" tag="div" class="about-start">
           <template #api>{{ api.name }}</template>
@@ -106,7 +114,7 @@
 </template>
 
 <script>
-import { trackers } from '@/api/trackers';
+import { trackerOptions } from '@/api/trackers';
 import { mapState, mapGetters, mapActions } from 'vuex';
 import { providersFor } from '@/model/providers';
 import { nl2 } from '@/utils/strings';
@@ -125,17 +133,17 @@ export default {
       { key: 'filters', label: 'about.features.filtersTitle', icon: 'movie_filter' },
       { key: 'settings', label: 'about.features.settingsTitle', icon: 'settings' },
     ];
-    return { lists, features, trackers };
+    return { lists, features, trackerOptions };
   },
   computed: {
-    ...mapGetters('store', ['isLoading']),
+    ...mapGetters('store', ['isLoading', 'resolveProvider']),
     ...mapState('store', ['api', 'language', 'airingAnimes']),
     hasSubtitleTimes() {
       return this.airingAnimes.some(({ subDate }) => subDate);
     },
     providerGroups() {
-      const current = providersFor(this.language);
-      const other = providersFor(this.language === 'es' ? 'en' : 'es');
+      const current = providersFor(this.language).map(this.resolveProvider);
+      const other = providersFor(this.language === 'es' ? 'en' : 'es').map(this.resolveProvider);
       // Search tools share a home URL but can have different labels in each language.
       const shared = current.filter(({ value }) => other.some((p) => p.value.url === value.url));
       const exclusive = (options) => options.filter(({ value }) => !shared.some((p) => p.value.url === value.url));
@@ -206,6 +214,32 @@ export default {
     position: sticky;
     bottom: 0;
     border-top: 1px solid rgba($primary, 0.12);
+  }
+  .about-trackers {
+    width: min(100%, 540px);
+    .q-btn {
+      flex: 1 1 0;
+      min-width: max-content;
+      padding: 12px 20px;
+    }
+    .q-btn__content {
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .q-icon {
+      font-size: 26px;
+      margin: 0;
+      img { border-radius: 4px; }
+    }
+    @media (max-width: 560px) {
+      .q-btn { padding-inline: 10px; }
+      .q-btn__content {
+        flex-direction: column;
+        span { font-size: 0.875rem; }
+      }
+    }
   }
   .about-start {
     .q-form {

@@ -69,10 +69,12 @@ function parse(entry, compact) {
 }
 
 export class AniList extends Tracker {
+  static image = '/anilist.svg';
+
   constructor() {
     super({
       name: 'AniList',
-      image: '/anilist.svg',
+      image: AniList.image,
       homeUrl: 'https://anilist.co/',
       profileUrl: 'https://anilist.co/user/',
       registerUrl: 'https://anilist.co/signup',
@@ -189,7 +191,7 @@ export class AniList extends Tracker {
 }
 
 const stateKey = 'oauth.AniList';
-export const clientId = import.meta.env.VITE_ANILIST_CLIENT_ID;
+export const clientId = import.meta.env.ANILIST_CLIENT_ID;
 
 export function authorizeAniList() {
   const state = crypto.randomUUID();

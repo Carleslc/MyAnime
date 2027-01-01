@@ -74,10 +74,12 @@ function parsePage({ data, included = [], links }, compact) {
 }
 
 export class Kitsu extends Tracker {
+  static image = '/kitsu.svg';
+
   constructor() {
     super({
       name: 'Kitsu',
-      image: '/kitsu.svg',
+      image: Kitsu.image,
       homeUrl: 'https://kitsu.app/',
       profileUrl: 'https://kitsu.app/users/',
       registerUrl: 'https://kitsu.app/',

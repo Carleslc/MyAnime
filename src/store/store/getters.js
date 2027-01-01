@@ -1,7 +1,7 @@
 import { animeTypes, hasGenreFilter, matchesFilters } from '@/model/filters';
 import { getField } from 'vuex-map-fields';
 import { isBlank } from '@/utils/strings';
-import { providersFor } from '@/model/providers';
+import { providers, providersFor, trackingProvider } from '@/model/providers';
 
 export default {
   getField,
@@ -24,14 +24,18 @@ export default {
   hasUsername({ username }) {
     return !isBlank(username);
   },
+  resolveProvider({ api }) {
+    const tracker = trackingProvider(api);
+    return (option) => option === providers[0] ? tracker : option;
+  },
   providerByAnimeTitle({ providersByAnimeTitle }, getters) {
-    return (title) => providersByAnimeTitle[title] || getters.provider;
+    return (title) => getters.resolveProvider(providersByAnimeTitle[title]) || getters.provider;
   },
-  providers({ language, providerOrder }) {
-    return providersFor(language, providerOrder[language]);
+  providers({ language, providerOrder }, getters) {
+    return providersFor(language, providerOrder[language]).map(getters.resolveProvider);
   },
-  provider({ providersByLanguage, language }) {
-    return providersByLanguage[language];
+  provider({ providersByLanguage, language }, getters) {
+    return getters.resolveProvider(providersByLanguage[language]);
   },
   titleByAnimeId({ api, titlesByAnimeId }) {
     return (id) => titlesByAnimeId[api.name]?.[id];

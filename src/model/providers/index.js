@@ -135,6 +135,26 @@ export const providers = Object.freeze([
   ...searches('en'),
 ]);
 
+// The first option has a stable identity in saved selections and drag order.
+// Its presentation and destination follow the current tracking account.
+export function trackingProvider(api) {
+  if (api.name === providers[0].label) return providers[0];
+  return Object.freeze({
+    label: api.name,
+    tracking: true,
+    value: Object.freeze({
+      url: api.homeUrl,
+      icon: api.image,
+      offset: 0,
+      episodeUrl: ({ anime }) => api.animeUrl(anime),
+    }),
+  });
+}
+
+export function savedProvider(option) {
+  return option.tracking ? providers[0] : option;
+}
+
 export function providersFor(language, order) {
   const available = providers.filter(({ value }) => !value.language || value.language === language);
   if (!Array.isArray(order)) return available;

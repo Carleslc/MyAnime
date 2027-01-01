@@ -19,7 +19,7 @@ Public AniList and Kitsu profiles work without additional configuration. Kitsu p
 
 To enable editing on AniList, [register an application](https://anilist.co/settings/developer) with the exact root URL of the site as its redirect URL. For development, use `http://localhost:8080/`. For a deployed site use its HTTPS root URL. Use separate registrations for different origins.
 
-Set `VITE_ANILIST_CLIENT_ID` to the public numeric client ID in `.env.local` for development or in the deployment build environment. Restart Vite or rebuild after changing it. Keep client secrets out of the frontend. The browser uses [AniList’s implicit grant](https://docs.anilist.co/guide/auth/implicit), verifies the one-time state and removes the returned fragment before routing. When the token expires the user must authorize again.
+Set `ANILIST_CLIENT_ID` to the public numeric client ID in `.env.local` for development or in the deployment build environment. Restart Vite or rebuild after changing it. Keep client secrets out of the frontend. The browser uses [AniList’s implicit grant](https://docs.anilist.co/guide/auth/implicit), verifies the one-time state and removes the returned fragment before routing. When the token expires the user must authorize again.
 
 Search, details and seasonal data use the MyAnimeList catalogue. AniList and Kitsu use an anonymous catalogue client. Their tokens stay on their respective API clients. List badges and the calendar use AniList’s `idMal` or Kitsu’s `myanimelist/anime` mapping. A list card without a MAL ID opens the original service’s page for details and still supports progress updates. The catalogue editor requires a unique match. Updates and deletions use the active service’s own media and list entry IDs.
 
@@ -82,4 +82,4 @@ The API requests a rolling window from AniList covering the previous and next ei
 
 ## Providers
 
-Edit `src/model/providers/index.js` and place provider icons in `public/icons/`. The selector and About dialog use the same registry. Labels are persisted in local preferences. A removed provider falls back to MyAnimeList for the language default and to the user's current default for per-series overrides.
+Edit `src/model/providers/index.js` and place provider icons in `public/icons/`. The selector and About dialog use the same registry. Labels are persisted in local preferences. The original MyAnimeList preference represents the active tracker so saved selections and custom ordering survive service changes. A removed provider falls back to the tracking service for the language default and to the user's current default for per-series overrides.

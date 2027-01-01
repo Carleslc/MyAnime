@@ -1,11 +1,13 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
+import { createStore } from 'vuex';
 import { LocalStorage } from 'quasar';
 import { AniList, takeAniListCallback } from '@/api/AniListTracker';
 import { Kitsu } from '@/api/Kitsu';
-import { createTracker } from '@/api/trackers';
+import { createTracker, trackerOptions } from '@/api/trackers';
 import { AuthenticationNeededException } from '@/utils/errors';
 import { providers } from '@/model/providers';
+import storeModule from '@/store/store';
 import { newState } from '@/store/store/state';
 import actions from '@/store/store/actions';
 import mutations from '@/store/store/mutations';
@@ -42,6 +44,39 @@ const alEntry = {
   },
 };
 const alPage = (entry, hasNextPage = false) => ({ Page: { mediaList: [entry], pageInfo: { hasNextPage } } });
+
+it.each([
+  ['MyAnimeList', 'https://myanimelist.net/anime/21/-/episode/5'],
+  ['AniList', 'https://anilist.co/anime/21175'],
+  ['Kitsu', 'https://kitsu.app/anime/21175'],
+])('uses %s for the first provider and its destination', async (name, url) => {
+  const store = createStore({ modules: { store: storeModule }, strict: true });
+  await store.dispatch('store/switchTracker', name);
+  const [first] = store.getters['store/providers'];
+  expect(first).toBe(store.getters['store/provider']);
+  expect(first.label).toBe(name);
+  expect(first.value.url).toBe(store.state.store.api.homeUrl);
+  expect(trackerOptions).toContainEqual({ label: name, value: name, icon: 'img:' + first.value.icon });
+  expect(first.value.episodeUrl({ anime: { id: 21, mediaId: 21175 }, episode: 5 })).toBe(url);
+});
+
+it('keeps the provider order and per-title selection when switching services', async () => {
+  const store = createStore({ modules: { store: storeModule }, strict: true });
+  await store.dispatch('store/switchTracker', 'AniList');
+  const [tracker, other] = store.getters['store/providers'];
+  store.commit('store/setProvider', other);
+  store.commit('store/setProviderByTitle', { title: 'Title', provider: tracker });
+  store.commit('store/moveProvider', { from: 0, to: 2 });
+  await store.dispatch('store/switchTracker', 'Kitsu');
+  const options = store.getters['store/providers'];
+  expect(options[2].label).toBe('Kitsu');
+  expect(store.getters['store/providerByAnimeTitle']('Title')).toBe(options[2]);
+  expect(store.getters['store/provider']).toBe(other);
+  store.commit('store/setProvider', options[2]);
+  store.commit('store/setProviderByTitle', { title: 'Title', provider: options[2] });
+  expect(store.state.store.providersByAnimeTitle).toEqual({});
+  expect(store.state.store.providersByLanguage.en).toBe(providers[0]);
+});
 
 it('paginates AniList, includes rewatches and keeps unmapped media distinct from MAL', async () => {
   const api = new AniList();

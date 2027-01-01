@@ -2,22 +2,30 @@
   <q-btn
     flat
     no-caps
-    dense
+    align="left"
+    padding="sm 8px sm 12px"
     type="button"
-    class="full-width"
+    class="full-width text-weight-regular"
     :aria-label="$t('tracker') + ' · ' + api.name"
     :disable="isLoading"
     @keydown.down.stop
   >
-    <q-avatar rounded size="25px"><img :src="api.image" alt="" /></q-avatar>
-    <span class="q-ml-sm">{{ api.name }}</span>
-    <q-icon name="arrow_drop_down" size="20px" />
+    <q-avatar rounded size="24px"><img :src="api.image" alt="" /></q-avatar>
+    <span style="margin-left: 12px">{{ api.name }}</span>
+    <q-space />
+    <q-icon name="arrow_drop_down" size="24px" />
     <q-menu auto-close>
       <q-list style="min-width: 205px">
         <q-item-label header>{{ $t('tracker') }}</q-item-label>
-        <q-item v-for="name in trackers" :key="name" clickable :active="api.name === name" @click="switchTracker(name)">
+        <q-item
+          v-for="{ value: name, icon } in trackerOptions"
+          :key="name"
+          clickable
+          :active="api.name === name"
+          @click="switchTracker(name)"
+        >
           <q-item-section avatar>
-            <q-avatar rounded size="26px"><img :src="images[name]" alt="" /></q-avatar>
+            <q-icon :name="icon" size="26px" />
           </q-item-section>
           <q-item-section>{{ name }}</q-item-section>
           <q-item-section v-if="api.name === name" side><q-icon name="check" color="secondary" /></q-item-section>
@@ -35,11 +43,11 @@
 
 <script>
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
-import { trackers } from '@/api/trackers';
+import { trackerOptions } from '@/api/trackers';
 
 export default {
   setup() {
-    return { trackers, images: { MyAnimeList: '/mal.png', AniList: '/anilist.svg', Kitsu: '/kitsu.svg' } };
+    return { trackerOptions };
   },
   computed: {
     ...mapState('store', ['api', 'signedIn']),

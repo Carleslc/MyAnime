@@ -7,6 +7,7 @@
     color="purple"
     label="<3"
     aria-label="Ko-fi"
+    class="donation-button"
     icon="img:/kofi.png"
   >
     <template #tooltip>
@@ -37,7 +38,7 @@ export default {
   text-wrap: balance;
 }
 
-.q-icon > img {
+.donation-button .q-icon > img {
   width: 2rem;
   height: 2rem;
 }
