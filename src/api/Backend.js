@@ -15,13 +15,14 @@ function validEntry(entry) {
 
 export function indexCalendar(airingAnimes) {
   const calendar = Object.create(null);
-  for (const { malId, seriesMalId, title, episode, date } of airingAnimes) {
+  for (const { malId, seriesMalId, title, episode, date, subDate } of airingAnimes) {
     // A series link may combine several arcs with separate episode numbers on AniList.
     if (!malId && seriesMalId) continue;
     // Older servers only sent the title. Never match a different MAL ID by title.
     const key = malId ? `mal:${malId}` : `title:${title}`;
     const episodes = (calendar[key] ??= {});
     episodes[episode] = date;
+    if (malId && Number.isFinite(Date.parse(subDate))) (calendar[`sub:${malId}`] ??= {})[episode] = subDate;
   }
   return calendar;
 }

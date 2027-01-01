@@ -77,6 +77,7 @@ export default {
     estimate: 'Estimated schedule',
     unconfirmed: 'Date to be announced',
     providerEstimate: '{provider} (estimated)',
+    subtitled: 'English subtitles',
     localTime: 'Local time',
     failed: 'Could not load data from MyAnimeList.',
     retry: 'Retry',
@@ -288,6 +289,7 @@ export default {
       es: 'Spanish only',
       en: 'English only',
       note: "Some links open an episode directly. Others open a series page or search results. “I'm feeling ducky” uses DuckDuckGo. If you can’t find an episode, try a different title or provider in the anime’s settings.",
+      subtitles: 'Subtitle release times for Crunchyroll, Netflix and Prime Video are powered by {source}.',
     },
     contact: {
       header: 'Contact',

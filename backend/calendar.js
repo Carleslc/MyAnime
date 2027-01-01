@@ -1,9 +1,10 @@
+const { createSubtitles } = require('./animeSchedule');
 const { resolveMissingIds, adultIds } = require('./malLinks');
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 const WINDOW = 8 * DAY;
-const CACHE_KEY = 'anime:calendar:anilist:v8';
+const CACHE_KEY = 'anime:calendar:anilist:v9';
 
 const query = `
   query Calendar($page: Int!, $from: Int!, $to: Int!) {
@@ -84,11 +85,14 @@ async function retrieve(now, loadPage = requestPage, search) {
   throw new Error('AniList pagination limit reached');
 }
 
-async function retrieveWithRatings(now, schedule = retrieve, ratings = adultIds) {
+const addSubtitles = createSubtitles(process.env.ANIMESCHEDULE_TOKEN);
+
+async function retrieveWithRatings(now, schedule = retrieve, ratings = adultIds, subtitles = addSubtitles) {
   const [calendar, restricted] = await Promise.all([schedule(now), ratings(now - WINDOW, now + WINDOW)]);
   for (const entry of calendar.airingAnimes) {
     if (restricted.has(entry.malId || entry.seriesMalId)) entry.isAdult = true;
   }
+  await subtitles(now, calendar.airingAnimes);
   return calendar;
 }
 

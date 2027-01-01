@@ -40,11 +40,25 @@ curl --retry 8 --retry-connrefused --retry-delay 3 -fsS http://localhost:3000/ca
 curl -fsS https://anime.carleslc.me/calendar
 ```
 
+### Subtitle times
+
+Optional. With an [AnimeSchedule](https://animeschedule.net/api/v3/documentation) token, the server adds the English subtitle release to each episode as `subDate`. Tracking cards use it for Crunchyroll, Netflix and Prime Video. Without a token, or if AnimeSchedule is unavailable, those cards use the estimated delays.
+
+1. Create an application in the API tab of your AnimeSchedule account settings and copy its token. Read the [terms](https://animeschedule.net/api-terms-of-use) first. They require a visible credit, which MyAnime shows in **About** when the calendar has subtitle times.
+2. Add `ANIMESCHEDULE_TOKEN=<token>` to `backend/.env`, which Git ignores and Docker Compose loads automatically. Never expose it in the frontend or in a `VITE_` variable.
+3. Update the server with the commands above and check that the number of subtitle times is not zero. An existing cached calendar can take up to an hour to refresh.
+
+```sh
+curl -fsS http://localhost:3000/calendar | grep -o '"subDate"' | wc -l
+```
+
+The Netlify function passes on the times from the server. Set the same variable in Netlify only if its AniList fallback should include them too.
+
 The frontend route `/airing` shows seven days starting today in the viewer's time zone. The optional `day=YYYY-MM-DD` query selects a date in that window. Keep `/calendar` reserved for the JSON API.
 
 The **Seasons** view uses `/airing?season=2027-winter`. Both views support `mine=1` for tracking lists and share the type and genre filters saved in Settings. MyAnime requests the selected season from the MyAnimeList catalogue, independently of the weekly API. The four available seasons start with the current quarter in Japan. The app caches seasonal results in memory for an hour and clears them when switching users.
 
-`GET /calendar` returns one entry per MyAnimeList ID and episode with optional `cover`, `type`, `genres` and `isAdult` fields. The server combines AniList adult flags with MyAnimeList Rx ratings and Hentai or Erotica genres for the seasons in the calendar window. If MyAnimeList is unavailable, the calendar still uses AniList flags. Weekly filters prefer MyAnimeList metadata from tracking lists and seasonal results, with AniList as a fallback. If AniList lacks a MyAnimeList link, the backend looks for a unique catalogue match. Unresolved entries keep `malId: null`. A `seriesMalId` links to the parent series without applying the arc’s episode numbering to it. MyAnime matches the ID first. For unlinked entries only, it checks exact titles in order of preference, starting with the user's per-series selection, then the main title, English title, Japanese title and synonyms from MyAnimeList.
+`GET /calendar` returns one entry per MyAnimeList ID and episode with optional `cover`, `type`, `genres`, `isAdult` and `subDate` fields. The server combines AniList adult flags with MyAnimeList Rx ratings and Hentai or Erotica genres for the seasons in the calendar window. If MyAnimeList is unavailable, the calendar still uses AniList flags. Weekly filters prefer MyAnimeList metadata from tracking lists and seasonal results, with AniList as a fallback. If AniList lacks a MyAnimeList link, the backend looks for a unique catalogue match. Unresolved entries keep `malId: null`. A `seriesMalId` links to the parent series without applying the arc’s episode numbering to it. MyAnime matches the ID first. For unlinked entries only, it checks exact titles in order of preference, starting with the user's per-series selection, then the main title, English title, Japanese title and synonyms from MyAnimeList.
 
 ```json
 {

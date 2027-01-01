@@ -11,6 +11,7 @@ services:
       - REDIS_HOST=my-anime-redis-cache
       - NODE_ENV=production
       - PORT=3000
+      - ANIMESCHEDULE_TOKEN=${ANIMESCHEDULE_TOKEN:-}
     links:
       - redis
     working_dir: /var/www/app

@@ -16,10 +16,13 @@ function broadcastSlot(weekday, time) {
   return DateTime.fromFormat(`${weekday} ${time || '23:59'}`, 'EEEE HH:mm', { zone: 'Asia/Tokyo', locale: 'en' });
 }
 
-export function findAiring(anime, calendar, offset, selectedTitle) {
+// Official platforms use the subtitle release when the calendar has one, instead of the estimated offset.
+export function findAiring(anime, calendar, { offset = 0, official } = {}, selectedTitle) {
   if (anime.airingStatus === 'finished airing') return null;
   const episodes = calendarEpisodes(anime, calendar, selectedTitle);
   if (episodes) {
+    const subtitles = official && calendar[`sub:${anime.id}`]?.[anime.nextEpisode];
+    if (subtitles) return { date: DateTime.fromISO(subtitles), precision: 'time', subtitled: true };
     const date = episodes[anime.nextEpisode];
     if (date) {
       return { date: DateTime.fromISO(date).plus({ hours: offset }), precision: 'time' };

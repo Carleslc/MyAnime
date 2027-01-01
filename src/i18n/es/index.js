@@ -77,6 +77,7 @@ export default {
     estimate: 'Horario estimado',
     unconfirmed: 'Fecha por confirmar',
     providerEstimate: '{provider} (aprox.)',
+    subtitled: 'Subtítulos en inglés',
     localTime: 'Hora local',
     failed: 'No se han podido cargar los datos de MyAnimeList.',
     retry: 'Reintentar',
@@ -288,6 +289,7 @@ export default {
       es: 'Solo en español',
       en: 'Solo en inglés',
       note: 'Algunos enlaces abren el episodio y otros llevan a la ficha de la serie o a una búsqueda. «Voy a tener suerte» usa DuckDuckGo. Si no encuentras el episodio, prueba otro título o proveedor en los ajustes del anime.',
+      subtitles: 'Las horas de los subtítulos en Crunchyroll, Netflix y Prime Video son de {source}.',
     },
     contact: {
       header: 'Contacto',

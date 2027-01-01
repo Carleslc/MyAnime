@@ -4,7 +4,7 @@ import MALSync from '@/api/MALSync';
 
 // Estimated hours after broadcast for tracking cards. See README for the sources.
 // resolve builds a direct link from the lookup result, or returns nothing to open episodeUrl instead.
-function provider(label, host, icon, path, { language, offset = 0, resolve, lookup } = {}) {
+function provider(label, host, icon, path, { language, offset = 0, official, resolve, lookup } = {}) {
   const findSite = lookup || (({ anime, title }) => MALSync.getAnimeSite(label, anime.id, title));
   const url = `https://${host}/`;
   const value = {
@@ -12,6 +12,7 @@ function provider(label, host, icon, path, { language, offset = 0, resolve, look
     language,
     icon: icon === 'mal.png' ? '/mal.png' : `/icons/${icon}`,
     offset,
+    official,
     episodeUrl: (args) => new URL(path(args), url).href,
   };
   if (resolve) {
@@ -70,13 +71,15 @@ export const providers = Object.freeze([
   ),
   provider('Crunchyroll', 'www.crunchyroll.com', 'crunchyroll.png', search('search?q='), {
     offset: 1,
+    official: true,
     resolve: (site) =>
       /^https:\/\/(www\.)?crunchyroll\.com\/(?:[a-z-]+\/)?(?:series|watch)\//i.test(site?.url) && site.url,
   }),
   provider('Netflix', 'www.netflix.com', 'netflix.ico', search('search?q='), {
+    official: true,
     resolve: (site) => /^https:\/\/www\.netflix\.com\/title\/\d+/.test(site?.url) && site.url,
   }),
-  provider('Prime Video', 'www.primevideo.com', 'primevideo.png', search('search?phrase=')),
+  provider('Prime Video', 'www.primevideo.com', 'primevideo.png', search('search?phrase='), { official: true }),
   provider('jkanime', 'jkanime.net', 'jkanime.ico', ({ title, episode }) => `${slug(title)}/${episode}/`, {
     language: 'es',
     offset: 3,

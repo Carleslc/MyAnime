@@ -66,8 +66,8 @@
             :class="`q-mb-${isSmallElement ? 'sm' : 'md'}`"
           >
             <h2 class="full-width fit-text">
-              <span v-if="provider.offset && nextEpisodeAiringDate?.precision === 'time'" class="block text-caption">
-                {{ $t('catalogue.providerEstimate', { provider: selectedProvider.label }) }}
+              <span v-if="releaseLabel" class="block text-caption">
+                {{ releaseLabel }}
               </span>
               <q-icon name="schedule" class="q-mr-xs" /> {{ formattedAiringDate }}
             </h2>
@@ -164,7 +164,12 @@ export default {
       );
     },
     nextEpisodeAiringDate() {
-      return findAiring(this.anime, this.calendar, this.provider.offset, this.title);
+      return findAiring(this.anime, this.calendar, this.provider, this.title);
+    },
+    releaseLabel() {
+      if (this.nextEpisodeAiringDate?.subtitled) return this.$t('catalogue.subtitled');
+      if (!this.provider.offset || this.nextEpisodeAiringDate?.precision !== 'time') return null;
+      return this.$t('catalogue.providerEstimate', { provider: this.selectedProvider.label });
     },
     nextEpisodeIsAired() {
       const airing = this.nextEpisodeAiringDate;

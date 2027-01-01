@@ -181,9 +181,9 @@ it('matches by MAL ID, accepts old calendars and applies the offset once', () =>
     { malId: 21, title: 'Different', date, episode: 1 },
     { malId: 23, title: 'One Piece', date, episode: 2 },
   ]);
-  expect(findAiring(series(), calendar, 2).date.toUTC().hour).toBe(15);
-  expect(findAiring(series({ id: 22 }), calendar, 0)).toBeNull();
-  expect(findAiring(series(), indexCalendar([{ title: 'One Piece', episode: '1', date }]), 0).date.toUTC().hour).toBe(
+  expect(findAiring(series(), calendar, { offset: 2 }).date.toUTC().hour).toBe(15);
+  expect(findAiring(series({ id: 22 }), calendar, {})).toBeNull();
+  expect(findAiring(series(), indexCalendar([{ title: 'One Piece', episode: '1', date }]), {}).date.toUTC().hour).toBe(
     13,
   );
 });
@@ -196,9 +196,24 @@ it.each([
   const date = '2026-12-21T23:45:00Z';
   const calendar = indexCalendar([{ malId: 21, title: 'One Piece', date, episode: 1 }]);
   const provider = providersFor('es').find((option) => option.label === label);
-  const release = findAiring(series(), calendar, provider.value.offset);
+  const release = findAiring(series(), calendar, provider.value);
   expect(release.date.toUTC().toFormat('yyyy-MM-dd HH:mm')).toBe(`2026-12-22 0${hours - 1}:45`);
-  expect(findAiring(series(), calendar, 0).date.toUTC().toMillis()).toBe(Date.parse(date));
+  expect(findAiring(series(), calendar, {}).date.toUTC().toMillis()).toBe(Date.parse(date));
+});
+
+it('uses the subtitle release on official platforms only, and the estimate without one', () => {
+  const entry = { malId: 21, title: 'One Piece', episode: 1, date: '2026-12-21T13:00:00Z' };
+  const release = (label, subDate) => {
+    const { value } = providersFor('en').find((option) => option.label === label);
+    const { date, subtitled } = findAiring(series(), indexCalendar([{ ...entry, subDate }]), value);
+    return [date.toUTC().toFormat('HH:mm'), !!subtitled];
+  };
+  const subDate = '2026-12-21T13:30:00Z';
+  for (const label of ['Crunchyroll', 'Netflix', 'Prime Video']) expect(release(label, subDate)).toEqual(['13:30', true]);
+  expect(release('AnimeHeaven', subDate)).toEqual(['14:00', false]);
+  expect(release('MyAnimeList', subDate)).toEqual(['13:00', false]);
+  expect(release('Crunchyroll')).toEqual(['14:00', false]);
+  expect(release('Crunchyroll', 'invalid')).toEqual(['14:00', false]);
 });
 
 it('uses an exact title for unlinked shows and prioritizes the MAL ID', () => {
@@ -206,9 +221,9 @@ it('uses an exact title for unlinked shows and prioritizes the MAL ID', () => {
     { malId: null, title: 'One Piece', episode: 1, date: '2026-12-21T11:00:00Z' },
     { malId: 21, title: 'ONE PIECE', episode: 1, date: '2026-12-21T13:00:00Z' },
   ]);
-  expect(findAiring(series(), calendar, 0).date.toUTC().hour).toBe(13);
-  expect(findAiring(series({ id: 22 }), calendar, 0).date.toUTC().hour).toBe(11);
-  expect(findAiring(series({ id: 22, title: 'One Piece Film' }), calendar, 0)).toBeNull();
+  expect(findAiring(series(), calendar, {}).date.toUTC().hour).toBe(13);
+  expect(findAiring(series({ id: 22 }), calendar, {}).date.toUTC().hour).toBe(11);
+  expect(findAiring(series({ id: 22, title: 'One Piece Film' }), calendar, {})).toBeNull();
 });
 
 it.each(['English title', '日本語', 'Second synonym'])('matches an unlinked airing by MAL title "%s"', (title) => {
@@ -216,7 +231,7 @@ it.each(['English title', '日本語', 'Second synonym'])('matches an unlinked a
     alternativeTitles: { en: 'English title', ja: '日本語', synonyms: ['First synonym', 'Second synonym'] },
   });
   const calendar = indexCalendar([{ malId: null, title, episode: 1, date: '2026-12-21T11:00:00Z' }]);
-  expect(findAiring(anime, calendar, 2).date.toUTC().hour).toBe(13);
+  expect(findAiring(anime, calendar, { offset: 2 }).date.toUTC().hour).toBe(13);
 });
 
 it('prefers the main title and ignores aliases linked to another MAL ID or generated for providers', () => {
@@ -226,11 +241,11 @@ it('prefers the main title and ignores aliases linked to another MAL ID or gener
     { malId: null, title: 'MainTitle', episode: 1, date: '2026-12-21T10:00:00Z' },
   ]);
   expect(anime.titles).toContain('MainTitle');
-  expect(findAiring(anime, calendar, 0)).toBeNull();
-  expect(findAiring(anime, calendar, 0, 'MainTitle').date.toUTC().hour).toBe(10);
+  expect(findAiring(anime, calendar, {})).toBeNull();
+  expect(findAiring(anime, calendar, {}, 'MainTitle').date.toUTC().hour).toBe(10);
   calendar['title:Alias'] = { 1: '2026-12-21T11:00:00Z' };
   calendar['title:Main-Title'] = { 1: '2026-12-21T12:00:00Z' };
-  expect(findAiring(anime, calendar, 0).date.toUTC().hour).toBe(12);
+  expect(findAiring(anime, calendar, {}).date.toUTC().hour).toBe(12);
 });
 
 it('prefers the selected title among unlinked shows but never overrides a matching MAL ID', () => {
@@ -239,18 +254,18 @@ it('prefers the selected title among unlinked shows but never overrides a matchi
     { malId: null, title: 'One Piece', episode: 1, date: '2026-12-21T11:00:00Z' },
     { malId: null, title: 'Selected', episode: 1, date: '2026-12-21T12:00:00Z' },
   ]);
-  expect(findAiring(anime, calendar, 0, 'Selected').date.toUTC().hour).toBe(12);
-  expect(findAiring(anime, calendar, 0, 'Unavailable').date.toUTC().hour).toBe(11);
+  expect(findAiring(anime, calendar, {}, 'Selected').date.toUTC().hour).toBe(12);
+  expect(findAiring(anime, calendar, {}, 'Unavailable').date.toUTC().hour).toBe(11);
   calendar['mal:21'] = { 1: '2026-12-21T13:00:00Z' };
-  expect(findAiring(anime, calendar, 0, 'Selected').date.toUTC().hour).toBe(13);
+  expect(findAiring(anime, calendar, {}, 'Selected').date.toUTC().hour).toBe(13);
 });
 
 it('uses the Japanese premiere time across the daylight saving transition in Spain', () => {
   Settings.defaultZone = 'Europe/Madrid';
   const broadcast = { weekday: 'monday', time: '00:30' };
   const premiere = (startDate) => series({ startDate, broadcast, airingStatus: 'not yet aired' });
-  expect(findAiring(premiere('2026-03-23'), {}, 0).date.toISO()).toBe('2026-03-22T16:30:00.000+01:00');
-  expect(findAiring(premiere('2026-03-30'), {}, 0).date.toISO()).toBe('2026-03-29T17:30:00.000+02:00');
+  expect(findAiring(premiere('2026-03-23'), {}, {}).date.toISO()).toBe('2026-03-22T16:30:00.000+01:00');
+  expect(findAiring(premiere('2026-03-30'), {}, {}).date.toISO()).toBe('2026-03-29T17:30:00.000+02:00');
 });
 
 it('does not count uninterrupted weeks since 1999 to decide if One Piece is available', () => {
@@ -261,11 +276,11 @@ it('does not count uninterrupted weeks since 1999 to decide if One Piece is avai
     totalEpisodes: undefined,
     lastWatchedEpisode: 1180,
   });
-  expect(findAiring(anime, {}, 0)).toBeNull();
+  expect(findAiring(anime, {}, {})).toBeNull();
   const calendar = { 'mal:21': { 1180: '2026-09-27T14:16:00Z' } };
-  expect(findAiring(anime, calendar, 0)).toBeNull();
+  expect(findAiring(anime, calendar, {})).toBeNull();
   anime.lastWatchedEpisode = 1178;
-  expect(findAiring(anime, calendar, 0)).toEqual({ aired: true });
+  expect(findAiring(anime, calendar, {})).toEqual({ aired: true });
 });
 
 it('orders providers per language without changing selections or the catalogue', () => {

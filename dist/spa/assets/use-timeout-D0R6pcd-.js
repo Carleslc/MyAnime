@@ -1,0 +1,1 @@
+import{H as e,Qt as t,ln as n,sn as r,wn as i}from"./index-VIF2eBHE.js";function a(){let a=i(!1),o=null,s=t();function c(){o!==null&&(clearTimeout(o),o=null,a.value=!1)}return s!==null&&(n(c),r(c)),{isTimeoutPending:a,removeTimeout:c,registerTimeout(t,n){s!==null&&e(s)||(c(),a.value=!0,o=setTimeout(()=>{o=null,a.value=!1,t()},n))}}}export{a as t};

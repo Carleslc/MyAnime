@@ -70,6 +70,11 @@
           </ul>
         </div>
         <p>{{ $t('about.providers.note') }}</p>
+        <i18n-t v-if="hasSubtitleTimes" scope="global" keypath="about.providers.subtitles" tag="p">
+          <template #source>
+            <a href="https://animeschedule.net/" target="_blank" rel="noopener">AnimeSchedule.net</a>
+          </template>
+        </i18n-t>
       </div>
       <div class="section">
         <h2>{{ $t('about.contact.header') }}</h2>
@@ -115,7 +120,10 @@ export default {
     return { lists, features };
   },
   computed: {
-    ...mapState('store', ['api', 'language']),
+    ...mapState('store', ['api', 'language', 'airingAnimes']),
+    hasSubtitleTimes() {
+      return this.airingAnimes.some(({ subDate }) => subDate);
+    },
     providerGroups() {
       const current = providersFor(this.language);
       const other = providersFor(this.language === 'es' ? 'en' : 'es');

@@ -74,6 +74,8 @@ These are approximate defaults for subtitled episodes. Availability varies by se
 
 Other providers use the broadcast time as a reference. This does not guarantee that an episode is available.
 
+When the calendar server has an [AnimeSchedule.net](https://animeschedule.net/) token, Crunchyroll, Netflix and Prime Video show the scheduled release of the English subtitles instead. Other providers keep their estimates.
+
 ## Providers and search tools
 
 Choose English or Spanish in **Settings** to change the provider menu. You can also choose a different provider or title for each anime.
