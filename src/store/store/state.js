@@ -1,18 +1,22 @@
 import { markRaw } from 'vue';
 import Backend from '@/api/Backend';
-import { MyAnimeList } from '@/api/MyAnimeList';
+import { createTracker } from '@/api/trackers';
+import { LocalStorage } from 'quasar';
 import { defaults } from '@/mixins/configuration';
 
 export function newState() {
   const backend = markRaw(new Backend());
-  const defaultAPI = markRaw(new MyAnimeList());
+  const defaultAPI = createTracker(LocalStorage.getItem('tracker'));
   return {
     backend,
     authNeeded: false,
     api: defaultAPI,
+    tracker: defaultAPI.name,
+    usernames: {},
+    signedIn: false,
     picture: defaultAPI.image,
     language: defaults.language,
-    username: defaults.username,
+    username: '',
     status: defaults.status,
     providerOrder: {},
     providersByLanguage: { ...defaults.providersByLanguage },

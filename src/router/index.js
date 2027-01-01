@@ -1,15 +1,24 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import store from '@/store';
 import routes from './routes';
+import { takeAniListCallback } from '@/api/AniListTracker';
+
+// Strip OAuth credentials before Vue Router records the initial URL.
+let callback = takeAniListCallback();
+export function consumeCallback() {
+  const result = callback;
+  callback = undefined;
+  return result;
+}
 
 // The three lists share a URL. Returning via a tab also creates a new
 // history entry, for which Vue Router has no saved scroll position.
 let origin;
 let stopRestoring;
 function gridKey(route) {
-  const { status, username } = store.state.store;
-  if (route.name === 'home') return `${status}:${username}`;
-  if (route.name === 'search' || route.name === 'calendar') return route.fullPath;
+  const { status, username, tracker } = store.state.store;
+  if (route.name === 'home') return `${tracker}:${status}:${username}`;
+  if (route.name === 'search' || route.name === 'calendar') return `${tracker}:${username}:${route.fullPath}`;
 }
 
 // Saving from the details page invalidates the paginated lists. Scroll

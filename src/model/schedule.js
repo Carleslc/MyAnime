@@ -42,7 +42,7 @@ export function scheduleLinks(lists, titleById, seasonItems = []) {
       genres: anime?.genres || season.get(id)?.genres || entry.genres,
       status: anime?.status?.replaceAll('-', '_'),
       cover: entry.cover || anime?.cover,
-      to: id ? { name: 'anime', params: { id } } : { name: 'search', query: { q: title } },
+      to: Number.isInteger(id) ? { name: 'anime', params: { id } } : { name: 'search', query: { q: title } },
     };
   };
 }

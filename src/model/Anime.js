@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 export class Anime {
   /**
    * @param {Object} anime - anime object
-   * @param {String} anime.id - provider's anime id
+   * @param {Number|String} anime.id - MAL ID or a service-prefixed key for unlinked titles
    * @param {String} anime.title - main title
    * @param {Object} anime.alternativeTitles - alternative titles
    * @param {String?} anime.alternativeTitles.en - english title
@@ -13,15 +13,15 @@ export class Anime {
    * @param {String} anime.status - watching, on-hold, plan-to-watch
    * @param {String} anime.type - normalized media type
    * @param {String?} anime.rating - MyAnimeList age rating
-   * @param {String[]} anime.genres - lowercase MyAnimeList genre names
+   * @param {String[]} anime.genres - lowercase genre names
    * @param {Number?} anime.totalEpisodes - anime total episodes
    * @param {String?} anime.startDate - anime start date (yyyy-MM-dd) (JST)
    * @param {Object?} anime.broadcast - anime episodes broadcasting
    * @param {String} anime.broadcast.weekday - monday to sunday (JST)
    * @param {String?} anime.broadcast.time - HH:mm (JST)
    * @param {String?} anime.airingStatus - not yet aired, currently airing, finished airing
-   * @param {String?} anime.watchStartDate - personal start date on MyAnimeList
-   * @param {String?} anime.watchFinishDate - personal finish date on MyAnimeList
+   * @param {String?} anime.watchStartDate - personal start date on the tracking service
+   * @param {String?} anime.watchFinishDate - personal finish date on the tracking service
    * @param {String?} anime.updatedAt - last time this anime was updated in user's list
    * @param {Number} anime.lastWatchedEpisode - user's last watched episode
    */

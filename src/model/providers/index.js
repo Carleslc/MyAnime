@@ -17,7 +17,7 @@ function provider(label, host, icon, path, { language, offset = 0, official, res
   };
   if (resolve) {
     value.open = async (args) => {
-      const site = await findSite(args);
+      const site = Number.isInteger(args.anime.id) ? await findSite(args) : null;
       openURL(resolve(site, args) || value.episodeUrl(args));
     };
   }
@@ -67,7 +67,9 @@ export const providers = Object.freeze([
     'MyAnimeList',
     'myanimelist.net',
     'mal.png',
-    ({ anime, episode }) => `anime/${anime.id}/-/episode/${episode}`,
+    ({ anime, episode, title }) => Number.isInteger(anime.id)
+      ? `anime/${anime.id}/-/episode/${episode}`
+      : 'anime.php?q=' + encodeURIComponent(title),
   ),
   provider('Crunchyroll', 'www.crunchyroll.com', 'crunchyroll.png', search('search?q='), {
     offset: 1,

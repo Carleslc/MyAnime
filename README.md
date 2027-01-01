@@ -1,6 +1,6 @@
 # MyAnime
 
-Watch your favourite animes with your usual provider, synchronized with [MyAnimeList](https://myanimelist.net/).
+Watch anime with your favourite provider and track progress on [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/) or [Kitsu](https://kitsu.app/).
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/carleslc)
 
@@ -8,29 +8,23 @@ Watch your favourite animes with your usual provider, synchronized with [MyAnime
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/4ce00d86-1734-45bf-a867-a89d351e45a8/deploy-status)](https://app.netlify.com/sites/my-anime/deploys)
 
-## Why to use?
-
-This is a shortcut to access your favourite anime series with your preferred providers, all in sync with the selected animes in your MyAnimeList profile.
-
-Avoid surfing the internet or the providers looking for your episodes, just seat in and enjoy.
-
-With this single page you can test several providers and update your MyAnimeList episodes easily.
-
-It also skips some advertising from providers home sites, because you'll access to the episode page directly.
-
 ## How to use
 
-Enter your MyAnimeList username _(https://myanimelist.net/profile/USERNAME)_, select your preferred provider and choose one of your animes to watch, then just enjoy your episode.
+Select **MyAnimeList**, **AniList** or **Kitsu** on the welcome screen. To switch later, use **Settings → Tracking service**. The separate provider menu controls where you watch episodes.
 
-Click on "Next episode" at the top right corner of an episode to mark it as watched in your MyAnimeList profile.
+- **MyAnimeList** is the default. Enter your username and sign in as before.
+- **AniList** lets you view public lists by username. Choose **Connect to AniList** to authorize updates on AniList. This requires [OAuth configuration](src/README.md#tracking-services) by the site operator.
+- **Kitsu** accepts a public profile slug or numeric ID from the profile URL. To update your own lists, sign in with your Kitsu email or username and password.
 
-When updating your watched episodes in MyAnimeList then the next episode will be shown, waiting for you to be watched.
+Select a cover to open the next episode. Use the button at the top right of the cover to mark it as watched. Public profiles are read-only. Signing in loads the authorized account’s lists.
+
+MyAnime remembers each service’s account separately on this browser. Changes go only to the active account. Searching for another user on the same service signs you out of that service. **Sign out** in the tracking menu clears the active session. **Reset settings** clears all sessions and preferences from this browser.
 
 ## Search and anime details
 
-Open **Search** and enter at least three characters of a title. Browse the grid without signing in. More results load as you scroll. Open a result to see its synopsis, score, studios and airing dates. The info button on every list card opens the same page. Clicking the cover in a list still opens your provider.
+Open **Search** and enter at least three characters of a title. Browse the grid without signing in. More results load as you scroll. Open a result to see its synopsis, score, studios and airing dates. The info button on every list card opens the same page. Clicking the cover in a list still opens your provider. The title in an episode’s settings and the link below the play button open the anime on the selected tracking service. If the catalogue has no unique match, the link opens a title search on that service.
 
-Sign in to set **My list** to Watching, On Hold, Plan to Watch, Completed or Dropped. You can start watching without adding the anime to Plan to Watch first. Status changes sync with MyAnimeList immediately. The episode count syncs one second after you stop typing, or immediately if you press Enter or leave the field. Completed and dropped titles remain searchable. To delete an entry and its saved progress, choose **Remove from my list** in the status menu and confirm.
+Sign in to set **My list** to Watching, On Hold, Plan to Watch, Completed or Dropped. You can start watching without adding the anime to Plan to Watch first. Status changes sync with the selected tracking service immediately. The episode count syncs one second after you stop typing, or immediately if you press Enter or leave the field. Completed and dropped titles remain searchable. To delete an entry and its saved progress, choose **Remove from my list** in the status menu and confirm.
 
 **Official platforms** links to the series on Crunchyroll, Netflix, YouTube and other services listed on [AniList](https://anilist.co/). Availability depends on your region.
 
@@ -39,13 +33,13 @@ Below the synopsis, **Related anime** lists prequels and sequels first, then sid
 ## Features
 
 - Cover images and links for the series in which you are interested.
-- Easy access to your next episodes of MyAnimeList lists Watching, On Hold and Plan to Watch, with several providers for streaming to choose.
+- Easy access to your next episodes in the lists Watching, On Hold and Plan to Watch, with several providers for streaming to choose.
 - Filter your tracking lists by episode availability. In **Settings**, choose types (TV, Movie, Special, OVA, ONA, Music, PV, CM) and genres for both your lists and the calendar. A title must match one of the selected types and at least one selected genre. Selecting all genres or clearing the genre filter shows every genre.
-- **Show R18+ content** is off by default. It controls tracking lists, both calendar views, search results and the Hentai and Erotica genre options. MyAnime requests the full catalogue and filters locally using the MyAnimeList Rx rating, AniList adult flag or either of these genres. This display preference does not block direct links.
+- **Show R18+ content** is off by default. It controls tracking lists, both calendar views, search results and the Hentai and Erotica genre options. MyAnime requests the full catalogue and filters locally using the MyAnimeList Rx rating, AniList adult flag, Kitsu age rating or NSFW flag, or either of these genres. This display preference does not block direct links.
 - Some series have title synonyms, choose between original or alternative title in the settings of the anime.
-- Update your watched episodes in your MyAnimeList profile directly within this page.
+- Update your watched episodes on your selected tracking service.
 
-Your preferences are saved in the browser, so you only need to change them when you need it. User is automatically retrieved based on the last user used.
+Your preferences are saved in the browser, so you only need to change them when you need it. MyAnime reloads the last profile you used.
 
 MyAnime records the local start date when you mark the first episode as watched and the finish date when you complete the series. Existing personal dates are preserved. A single-episode film can set both dates together.
 

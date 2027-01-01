@@ -5,7 +5,7 @@
       dark
       dense
       standout
-      :aria-label="$t('username')"
+      :aria-label="$t('username') + ' · ' + api.name"
       :placeholder="$t('searchPlaceholder')"
       class="user-search"
       @keydown.down.stop
@@ -42,9 +42,6 @@ import { isBlank, trim } from '@/utils/strings';
 import { mapState, mapGetters, mapActions } from 'vuex';
 
 export default {
-  props: {
-    autoLoad: Boolean,
-  },
   emits: ['search'],
   data() {
     return {
@@ -53,12 +50,15 @@ export default {
   },
   computed: {
     ...mapState('store', ['username', 'api']),
-    ...mapGetters('store', ['isLoading', 'hasUsername']),
+    ...mapGetters('store', ['isLoading']),
     filled() {
       return !isBlank(this.input);
     },
   },
   watch: {
+    api() {
+      this.input = this.username;
+    },
     username() {
       if (this.username !== this.input) {
         this.input = this.username;
@@ -67,7 +67,6 @@ export default {
   },
   created() {
     this.input = this.username;
-    if (this.autoLoad && this.hasUsername) this.searchUserInput();
   },
   methods: {
     ...mapActions('store', ['searchUser']),

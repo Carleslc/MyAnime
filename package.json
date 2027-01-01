@@ -1,7 +1,7 @@
 {
   "name": "my-anime",
   "version": "1.0.0",
-  "description": "Watch your favourite animes with your usual provider, synchronized with MyAnimeList.",
+  "description": "Watch anime with your favourite provider and track progress on MyAnimeList, AniList or Kitsu.",
   "productName": "MyAnime",
   "author": "Carleslc <lazaro.costa.carles@gmail.com>",
   "private": true,

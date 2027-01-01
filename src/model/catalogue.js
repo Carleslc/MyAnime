@@ -105,3 +105,13 @@ export function listChanges(anime, status, episodes, today) {
   if (status === 'completed' && current?.status !== status && !current?.finish_date) changes.finish_date = today;
   return changes;
 }
+
+export function episodeChanges(anime, today) {
+  const update = {
+    num_watched_episodes: anime.nextEpisode,
+    status: anime.isLastEpisode ? 'completed' : 'watching',
+  };
+  if (anime.nextEpisode === 1 && !anime.watchStartDate) update.start_date = today;
+  if (anime.isLastEpisode && !anime.watchFinishDate) update.finish_date = today;
+  return update;
+}

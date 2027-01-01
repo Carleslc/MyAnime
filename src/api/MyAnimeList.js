@@ -2,7 +2,7 @@ import { client } from '../../backend/mal.json';
 import { normalizeType } from '@/model/filters';
 import { DateTime } from 'luxon';
 import { i18n } from '@/boot/i18n';
-import { listChanges, trackingStatuses } from '@/model/catalogue';
+import { episodeChanges, listChanges, trackingStatuses } from '@/model/catalogue';
 import { Anime } from '@/model/Anime';
 import { notifyError } from '@/utils/errors';
 import { API, encodeParams } from './API';
@@ -47,8 +47,9 @@ function parseAnimes(animes) {
 }
 
 export class MyAnimeList extends API {
-  constructor() {
+  constructor({ anonymous = false } = {}) {
     super({
+      anonymous,
       name: 'MyAnimeList',
       image: '/mal.png',
       homeUrl: 'https://myanimelist.net/',
@@ -315,15 +316,7 @@ export class MyAnimeList extends API {
 
   async updateEpisode(anime) {
     await this.authenticated();
-    const update = {
-      num_watched_episodes: anime.nextEpisode,
-      status: anime.isLastEpisode ? 'completed' : 'watching',
-    };
-    // These are the viewer's calendar dates, independent of the Japanese premiere.
-    const today = DateTime.local().toISODate();
-    if (anime.nextEpisode === 1 && !anime.watchStartDate) update.start_date = today;
-    if (anime.isLastEpisode && !anime.watchFinishDate) update.finish_date = today;
-
+    const update = episodeChanges(anime, DateTime.local().toISODate());
     return this.putFormEncoded(`/anime/${anime.id}/my_list_status`, update);
   }
 }

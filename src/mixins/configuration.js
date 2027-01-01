@@ -3,6 +3,7 @@ import { formatType } from '@/model/catalogue';
 import { providers, restoreProviders } from '@/model/providers';
 import { browserLanguage, i18n, languagePacks } from '@/boot/i18n';
 import { is } from 'quasar';
+import { trackers } from '@/api/trackers';
 import { mapFields } from 'vuex-map-fields';
 
 function newConfig(showRx) {
@@ -36,7 +37,8 @@ const defaultConfig = newConfig();
 
 export const defaults = {
   language: browserLanguage,
-  username: '',
+  tracker: 'MyAnimeList',
+  usernames: {},
   status: 'watching',
   providersByLanguage: {
     es: providers[0],
@@ -68,7 +70,7 @@ export default {
       return newConfig(this.showRx);
     },
     storageKeys() {
-      return [...settings, this.api.authKey];
+      return [...settings, 'username', ...trackers.map((name) => 'auth.' + name)];
     },
   },
   created() {
@@ -76,13 +78,22 @@ export default {
     this.hasSavedSettings = this.storageKeys.some(storage.hasItem);
     for (const key of settings) {
       const value = storage.getItem(key);
-      if (value == null) continue;
+      if (value == null || key === 'tracker') continue;
       if (providerSettings.includes(key)) {
         this[key] = restoreProviders(value, key === 'providersByLanguage', this.language);
       } else if (key !== 'language' || Object.hasOwn(languagePacks, value)) {
         this[key] = value;
       }
     }
+
+    // Older versions only stored the MyAnimeList username.
+    const legacy = storage.getItem('username');
+    if (legacy && !this.usernames.MyAnimeList) {
+      this.usernames = { ...this.usernames, MyAnimeList: legacy };
+      storage.set('usernames', this.usernames);
+    }
+    if (legacy) storage.remove('username');
+    this.$store.commit('store/setUsername', this.usernames[this.tracker] || '');
 
     for (const key of settings) {
       this.$watch(key, (value) => {

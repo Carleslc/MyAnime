@@ -34,6 +34,6 @@ export default {
     return providersByLanguage[language];
   },
   titleByAnimeId({ api, titlesByAnimeId }) {
-    return (id) => titlesByAnimeId[api.name][id];
+    return (id) => titlesByAnimeId[api.name]?.[id];
   },
 };

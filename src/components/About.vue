@@ -14,6 +14,13 @@
     <q-card-section class="about-body">
       <div class="section">
         <h2>{{ $t('about.how.header') }}</h2>
+        <q-btn-toggle
+          no-caps unelevated rounded class="q-mb-sm"
+          :aria-label="$t('tracker')" :model-value="api.name"
+          :options="trackers.map(value => ({ value, label: value }))"
+          color="grey-2" text-color="primary" toggle-color="secondary" toggle-text-color="white"
+          padding="sm" :disable="isLoading" @update:model-value="switchTracker"
+        />
         <i18n-t scope="global" keypath="about.how.enterYourUsername" tag="div" class="about-start">
           <template #api>{{ api.name }}</template>
           <template #field>
@@ -99,7 +106,8 @@
 </template>
 
 <script>
-import { mapState } from 'vuex';
+import { trackers } from '@/api/trackers';
+import { mapState, mapGetters, mapActions } from 'vuex';
 import { providersFor } from '@/model/providers';
 import { nl2 } from '@/utils/strings';
 
@@ -117,9 +125,10 @@ export default {
       { key: 'filters', label: 'about.features.filtersTitle', icon: 'movie_filter' },
       { key: 'settings', label: 'about.features.settingsTitle', icon: 'settings' },
     ];
-    return { lists, features };
+    return { lists, features, trackers };
   },
   computed: {
+    ...mapGetters('store', ['isLoading']),
     ...mapState('store', ['api', 'language', 'airingAnimes']),
     hasSubtitleTimes() {
       return this.airingAnimes.some(({ subDate }) => subDate);
@@ -138,6 +147,7 @@ export default {
     },
   },
   methods: {
+    ...mapActions('store', ['switchTracker']),
     p(key, args) {
       return nl2(this.$t(key, args), 'p');
     },

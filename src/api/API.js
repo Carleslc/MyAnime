@@ -52,6 +52,7 @@ export class API {
     cors,
     version,
     tokenLifespanDays = 31,
+    anonymous = false,
   }) {
     this.name = name;
     this.image = image;
@@ -71,7 +72,7 @@ export class API {
       cors,
     });
 
-    this.loadAuthInfo();
+    if (!anonymous) this.loadAuthInfo();
   }
 
   get authKey() {
@@ -159,7 +160,7 @@ export class API {
       } else {
         const now = DateTime.utc();
         const expiresIn = this.expiration.diff(now, 'days').toObject().days;
-        if (expiresIn <= 0) {
+        if (!Number.isFinite(expiresIn) || expiresIn <= 0) {
           this.logout();
           reject(this.needsAuth('Session expired'));
         } else if (this.refreshToken && this.refreshAccessToken && expiresIn < this.tokenLifespanDays - 7) {
@@ -218,7 +219,7 @@ export class API {
   }
 
   resetOffsets() {
-    this.offsets = {};
+    this.offsets = Object.create(null);
   }
 
   getCurrentOffset(username, status, next) {

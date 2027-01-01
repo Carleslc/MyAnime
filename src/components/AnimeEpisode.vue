@@ -102,7 +102,9 @@
       text-color="primary"
       :aria-label="$t('catalogue.details', { title })"
       draggable="false"
-      :to="{ name: 'anime', params: { id: anime.id } }"
+      :to="Number.isInteger(anime.id) ? { name: 'anime', params: { id: anime.id } } : undefined"
+      :href="Number.isInteger(anime.id) ? undefined : api.animeUrl(anime)"
+      :target="Number.isInteger(anime.id) ? undefined : '_blank'"
     >
       <q-tooltip
         transition-show="fade"
@@ -140,7 +142,7 @@ export default {
   },
   computed: {
     ...mapGetters('store', ['providerByAnimeTitle', 'titleByAnimeId', 'matchesFilters']),
-    ...mapState('store', ['airingStatusFilter', 'calendar', 'now', 'language']),
+    ...mapState('store', ['api', 'signedIn', 'airingStatusFilter', 'calendar', 'now', 'language']),
     selectedProvider() {
       return this.providerByAnimeTitle(this.title);
     },
@@ -231,6 +233,10 @@ export default {
       }
     },
     nextEpisode() {
+      if (!this.signedIn) {
+        this.$store.commit('store/setAuthNeeded', true);
+        return;
+      }
       this.updating = true;
 
       const completed = this.anime.isLastEpisode;

@@ -36,7 +36,7 @@
           :href="api.animeUrl(anime)"
           target="_blank"
           rel="noopener"
-          label="MyAnimeList"
+          :label="anime.unlinked ? $t('catalogue.searchService', { api: api.name }) : api.name"
         />
         <official-platforms v-if="platforms.length && !stacked" :platforms="platforms" />
       </aside>
@@ -88,7 +88,7 @@
           <h2 class="row items-center">
             <q-icon name="playlist_add_check" size="26px" class="q-mr-sm" />
             {{ $t('catalogue.myList') }}
-            <q-spinner v-if="editor?.saving || editor?.removing" class="q-ml-sm" size="18px" :aria-label="$t('catalogue.saving')" />
+            <q-spinner v-if="editor?.saving || editor?.removing" class="q-ml-sm" size="18px" :aria-label="$t('catalogue.saving', { api: api.name })" />
           </h2>
           <template v-if="editor">
             <p v-if="!current.status">{{ $t('catalogue.unlisted') }}</p>
@@ -163,7 +163,7 @@
                 <q-card-section>
                   <h2 id="remove-title" class="text-h6 q-ma-none text-primary">{{ $t('catalogue.remove') }}</h2>
                   <p id="remove-description" class="q-mt-sm q-mb-none text-left">
-                    {{ $t('catalogue.confirmRemoval', { title }) }}
+                    {{ $t('catalogue.confirmRemoval', { title, api: api.name }) }}
                   </p>
                 </q-card-section>
                 <q-card-actions align="right" class="q-pa-md q-pt-none">
@@ -180,6 +180,7 @@
               <div v-if="current.finish_date">{{ $t('watchFinishDate', { date: date(current.finish_date) }) }}</div>
             </div>
           </template>
+          <p v-else-if="anime.unlinked">{{ $t('unlinked', { api: api.name }) }}</p>
           <q-btn
             v-else
             text-color="primary"
@@ -271,7 +272,7 @@ export default {
     platforms: [],
   }),
   computed: {
-    ...mapState('store', ['api', 'username', 'userFetched', 'language', 'calendar', 'now', 'showRx']),
+    ...mapState('store', ['api', 'userFetched', 'signedIn', 'language', 'calendar', 'now', 'showRx']),
     ...mapGetters('store', ['titleByAnimeId', 'providerByAnimeTitle', 'isLoading']),
     id() {
       return this.$route.params.id;
@@ -366,7 +367,6 @@ export default {
   watch: {
     id: { handler: 'load', immediate: true },
     userFetched: 'load',
-    username: 'load',
   },
   async beforeRouteLeave() {
     await this.editor?.flush();
@@ -388,7 +388,7 @@ export default {
       else this.editor.changeStatus(status);
     },
     async remove() {
-      if (await this.editor.remove(this.removeFromList)) {
+      if (await this.editor.remove((id) => this.removeFromList({ id, entryId: this.current.entryId }))) {
         this.$q.notify(listNotification(this.$t('catalogue.removed', { title: this.title })));
       }
     },
@@ -429,7 +429,7 @@ export default {
             this.checkingCalendar = false;
           });
         }
-        if (this.userFetched) {
+        if (this.signedIn && !anime.unlinked && (!this.api.connect || anime.mediaId)) {
           this.editor = createListEditor(this.anime, this.saveListStatus, (status, episode) => {
             this.$q.notify(
               status

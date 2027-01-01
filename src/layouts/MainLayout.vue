@@ -5,7 +5,7 @@
         <div class="col-auto row items-center no-wrap" :style="hiddenIfSettings">
           <div class="row justify-between items-center no-wrap">
             <avatar icon class="col-shrink q-mr-lg gt-xxs" />
-            <user-search auto-load class="col-grow" />
+            <user-search class="col-grow" />
           </div>
         </div>
         <div v-if="settings" class="col row justify-around items-center">
@@ -80,7 +80,11 @@
 
     <q-drawer v-model="settings" :breakpoint="1152" side="right" class="bg-primary text-white">
       <q-list v-if="settings" dark class="settings-panel column justify-start full-height no-wrap">
-        <avatar size="72px" class="col-auto q-py-md" />
+        <avatar size="64px" class="col-auto q-pt-md" />
+        <div class="q-px-md q-pb-sm">
+          <q-item-label header class="q-px-sm q-py-xs">{{ $t('tracker') }}</q-item-label>
+          <tracker-select />
+        </div>
         <q-item-section class="col-auto">
           <calendar-button :query="calendarQuery" @click="settings = false" />
         </q-item-section>
@@ -156,11 +160,11 @@
 
     <q-page-container>
       <q-page padding class="gradient" :style-fn="overlappingFooter">
-        <router-view />
+        <router-view :key="tracker + '/' + username" />
       </q-page>
     </q-page-container>
 
-    <password-dialog />
+    <password-dialog :key="tracker" />
     <q-footer class="row justify-end" @mousedown.prevent>
       <tooltip-button
         unelevated
@@ -192,6 +196,7 @@
 </template>
 
 <script>
+import { consumeCallback } from '@/router';
 import { computed } from 'vue';
 import { scroll } from 'quasar';
 import { fabGithub } from '@quasar/extras/fontawesome-v7';
@@ -221,7 +226,7 @@ export default {
     };
   },
   computed: {
-    ...mapState('store', ['api', 'userFetched']),
+    ...mapState('store', ['api', 'userFetched', 'username']),
     ...mapGetters('store', ['provider', 'isLoading', 'isFetched', 'hasUsername']),
     filtersAvailable() {
       return ['home', 'calendar'].includes(this.$route.name);
@@ -250,8 +255,15 @@ export default {
       this.updateAnimes();
     },
   },
-  created() {
-    this.info = !this.hasSavedSettings;
+  async created() {
+    const callback = consumeCallback();
+    this.info = !this.hasSavedSettings && callback === undefined;
+    if (callback && this.tracker === 'AniList') {
+      return this.login({ authorization: callback });
+    } else if (callback !== undefined) {
+      this.$q.notify({ type: 'negative', message: this.$t('oauthFailed') });
+    }
+    if (this.hasUsername) this.searchUser(this.username);
   },
   mounted() {
     this.syncClock();
@@ -269,7 +281,7 @@ export default {
   },
   methods: {
     ...mapMutations('store', ['setProvider', 'updateFetched', 'tick']),
-    ...mapActions('store', ['fetchAnimes', 'fetchCalendar']),
+    ...mapActions('store', ['fetchAnimes', 'fetchCalendar', 'login', 'searchUser']),
     syncClock() {
       clearTimeout(this.clock);
       this.tick();

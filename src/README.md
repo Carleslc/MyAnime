@@ -13,6 +13,16 @@ In a second terminal, run `yarn dev`. Open **http://localhost:8080/**. The MyAni
 
 Vite proxies `/calendar` to http://127.0.0.1:3000 during development. Netlify serves the same path using `netlify/functions/calendar.mjs`. Both use the calendar implementation in `backend/calendar.js`. Set `VITE_API_URL` before starting Vite or building to use a separate API.
 
+## Tracking services
+
+Public AniList and Kitsu profiles work without additional configuration. Kitsu password sign-in and token refresh go directly to Kitsu. The app stores tokens by service in browser storage. The existing MyAnimeList session and username carry over on the first visit.
+
+To enable editing on AniList, [register an application](https://anilist.co/settings/developer) with the exact root URL of the site as its redirect URL. For development, use `http://localhost:8080/`. For a deployed site use its HTTPS root URL. Use separate registrations for different origins.
+
+Set `VITE_ANILIST_CLIENT_ID` to the public numeric client ID in `.env.local` for development or in the deployment build environment. Restart Vite or rebuild after changing it. Keep client secrets out of the frontend. The browser uses [AniList’s implicit grant](https://docs.anilist.co/guide/auth/implicit), verifies the one-time state and removes the returned fragment before routing. When the token expires the user must authorize again.
+
+Search, details and seasonal data use the MyAnimeList catalogue. AniList and Kitsu use an anonymous catalogue client. Their tokens stay on their respective API clients. List badges and the calendar use AniList’s `idMal` or Kitsu’s `myanimelist/anime` mapping. A list card without a MAL ID opens the original service’s page for details and still supports progress updates. The catalogue editor requires a unique match. Updates and deletions use the active service’s own media and list entry IDs.
+
 ## Verification and release
 
 ```sh
@@ -22,7 +32,7 @@ yarn build
 yarn preview
 ```
 
-Tests use fixtures and do not write to MyAnimeList. The production build replaces the tracked `dist/spa` bundle, including the legacy site under `old/`. Deploy from the repository root so Netlify can publish both the bundle and the calendar function. On other static hosts, deploy the Express API separately and configure `VITE_API_URL` before building.
+Tests use fixtures and do not write to any tracking service. The production build replaces the tracked `dist/spa` bundle, including the legacy site under `old/`. Deploy from the repository root so Netlify can publish both the bundle and the calendar function. On other static hosts, deploy the Express API separately and configure `VITE_API_URL` before building.
 
 ## Calendar API
 

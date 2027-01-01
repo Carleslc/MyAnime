@@ -56,11 +56,26 @@ export default {
   },
   setAPI(state, api) {
     state.api = api;
+    state.tracker = api.name;
+    state.authNeeded = false;
+    state.signedIn = false;
+    state.userFetched = false;
+    state.picture = api.image;
+    state.catalogue = null;
+    state.seasons = {};
+    state.username = state.usernames[api.name] || '';
+  },
+  setSignedIn(state, value) {
+    state.signedIn = value;
   },
   setUsername(state, username) {
     // Login and account changes invalidate personal list badges. Initial list loading does not.
     state.seasons = {};
     state.username = username;
+    if (state.usernames) {
+      if (username) state.usernames[state.api.name] = username;
+      else delete state.usernames[state.api.name];
+    }
   },
   setPicture(state, picture) {
     state.picture = picture;
@@ -73,6 +88,7 @@ export default {
     anime.lastWatchedEpisode = update.num_episodes_watched;
     anime.watchStartDate = update.start_date || anime.watchStartDate;
     anime.watchFinishDate = update.finish_date || anime.watchFinishDate;
+    if (anime.my_list_status) anime.my_list_status = update;
     if (status === anime.status) return;
 
     const previous = state.animes[anime.status];
@@ -104,6 +120,7 @@ export default {
     }
   },
   setAlternativeTitle(state, { anime, title }) {
+    state.titlesByAnimeId[state.api.name] ??= {};
     if (title === anime.title) {
       delete state.titlesByAnimeId[state.api.name][anime.id];
     } else {

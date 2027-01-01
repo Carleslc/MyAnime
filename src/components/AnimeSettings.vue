@@ -1,7 +1,7 @@
 <template>
   <q-card>
     <q-card-section class="row items-center no-wrap q-py-sm">
-      <a :href="animeUrl" target="_blank" class="link text-center text-h6">{{ title }}</a>
+      <a :href="api.animeUrl(anime)" target="_blank" rel="noopener" class="link text-center text-h6">{{ title }}</a>
       <q-space />
       <q-btn v-close-popup icon="close" flat round dense color="grey" class="q-ml-md" />
     </q-card-section>
@@ -43,11 +43,7 @@ export default {
     },
   },
   computed: {
-    ...mapState('store', {
-      animeUrl({ api }) {
-        return api.animeUrl(this.anime);
-      },
-    }),
+    ...mapState('store', ['api']),
     ...mapGetters('store', ['providerByAnimeTitle', 'titleByAnimeId']),
     provider() {
       return this.providerByAnimeTitle(this.title);

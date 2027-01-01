@@ -1,6 +1,6 @@
 <template>
-  <q-dialog v-model="authNeeded" persistent>
-    <q-card style="min-width: 300px;">
+  <q-dialog v-model="authNeeded" persistent @hide="password = ''">
+    <q-card style="width: 420px; max-width: 100%">
       <q-form @submit="setPassword">
         <q-card-section class="row justify-between items-center">
           <div class="text-h5 text-bold">{{ $t('login') }}</div>
@@ -13,15 +13,16 @@
 
         <q-card-section class="q-pt-none">
           <div>
-            {{ $t('loginDescription', { api: api.name }) }}
+            {{ $t(oauth ? (clientId ? 'oauthDescription' : 'oauthUnavailable') : 'loginDescription', { api: api.name }) }}
           </div>
         </q-card-section>
 
-        <q-card-section class="q-pt-none column">
+        <q-card-section v-if="!oauth" class="q-pt-none column">
           <q-input
             v-model="username"
             dense
-            :placeholder="$t('username')"
+            :label="$t(api.name === 'Kitsu' ? 'emailOrUsername' : 'username')"
+            autocomplete="username"
             :rules="[(val) => !isBlank(val) || $t('required.username')]"
           />
           <q-input
@@ -29,12 +30,13 @@
             dense
             autofocus
             type="password"
-            :placeholder="$t('password')"
+            autocomplete="current-password"
+            :label="$t('password')"
             :rules="[(val) => !isBlank(val) || $t('required.password')]"
           />
         </q-card-section>
 
-        <q-card-section class="q-py-none text-grey-6">
+        <q-card-section v-if="!oauth || clientId" class="q-py-none text-grey-6">
           <span class="q-mr-sm">{{ $t('notRegisteredYet') }}</span>
           <a :href="api.registerUrl" target="_blank" class="link link-underline">{{ $t('registerHere') }}</a>
         </q-card-section>
@@ -51,7 +53,7 @@
 
         <q-card-actions align="right" class="text-primary">
           <q-btn v-if="!isLoading" v-close-popup flat color="grey" :label="$t('cancel')" />
-          <q-btn flat color="primary" type="submit" :label="$t('login')" :disable="!isValid" :loading="isLoading" />
+          <q-btn v-if="!oauth || clientId" flat color="primary" type="submit" :label="$t('login')" :disable="!isValid" :loading="isLoading" />
         </q-card-actions>
       </q-form>
     </q-card>
@@ -59,13 +61,15 @@
 </template>
 
 <script>
+import { authorizeAniList, clientId } from '@/api/AniListTracker';
 import { isBlank, trim } from '@/utils/strings';
-import { mapState, mapGetters, mapActions, mapMutations } from 'vuex';
+import { mapState, mapGetters, mapActions } from 'vuex';
 import { mapFields } from 'vuex-map-fields';
 
 export default {
   data() {
     return {
+      clientId,
       username: '',
       password: '',
     };
@@ -77,8 +81,11 @@ export default {
     ...mapState('store', ['api']),
     ...mapFields('store', ['authNeeded']),
     ...mapGetters('store', ['isLoading']),
+    oauth() {
+      return this.api.name === 'AniList';
+    },
     isValid() {
-      return !isBlank(this.password) && !isBlank(this.username);
+      return this.oauth ? Boolean(clientId) : !isBlank(this.password) && !isBlank(this.username);
     },
   },
   watch: {
@@ -91,16 +98,13 @@ export default {
     this.username = this.currentUsername;
   },
   methods: {
-    ...mapActions('store', ['login', 'searchUser']),
-    ...mapMutations('store', ['setAuthNeeded']),
+    ...mapActions('store', ['login']),
     isBlank,
     async setPassword() {
+      if (this.oauth) return authorizeAniList();
       const username = trim(this.username);
-      const success = await this.login({ username, password: this.password });
+      await this.login({ username, password: this.password });
       this.password = '';
-      if (!success) return;
-      this.setAuthNeeded(false);
-      await this.searchUser(username);
     },
   },
 };
