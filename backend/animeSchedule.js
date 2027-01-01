@@ -1,6 +1,8 @@
 const API = 'https://animeschedule.net/api/v3';
 const DAY = 24 * 3600;
 const PAGE_SIZE = 18;
+// The Netlify function waits four seconds for the whole calendar.
+const TIMEOUT = 2000;
 
 // AnimeSchedule groups its timetables by ISO week.
 function isoWeek(time) {
@@ -19,7 +21,7 @@ function createSubtitles(token, request = fetch) {
   async function get(path, params) {
     const response = await request(`${API}${path}?${new URLSearchParams(params)}`, {
       headers: { Authorization: `Bearer ${token}` },
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(TIMEOUT),
     });
     if (!response.ok) throw new Error(`AnimeSchedule HTTP ${response.status}`);
     return response.json();
@@ -28,7 +30,8 @@ function createSubtitles(token, request = fetch) {
   async function linkRoutes(ids) {
     const pages = [];
     for (let i = 0; i < ids.length; i += PAGE_SIZE) pages.push(ids.slice(i, i + PAGE_SIZE));
-    await Promise.all(
+    // Series in a failed page are requested again on the next refresh.
+    await Promise.allSettled(
       pages.map(async (page) => {
         const { anime } = await get('/anime', [['mt', 'any'], ...page.map((id) => ['mal-ids', id])]);
         for (const { route, websites } of anime || []) {

@@ -59,6 +59,22 @@ test('requests IDs in pages once and reuses the links', async () => {
   assert.ok(calls.every(({ pathname }) => pathname.endsWith('/timetables/sub')));
 });
 
+test('keeps the other subtitles when a page of IDs fails and retries it later', async () => {
+  const respond = server([sub('show-1', 1), sub('show-20', 1)]);
+  let fail = true;
+  const addSubtitles = createSubtitles('token', async (url, options) =>
+    fail && /mal-ids=20\b/.test(url) ? { ok: false, status: 500 } : respond(url, options),
+  );
+  const load = async () => {
+    const entries = Array.from({ length: 20 }, (_, i) => entry(i + 1, 1));
+    await addSubtitles(now, entries);
+    return entries.filter(({ subDate }) => subDate).map(({ malId }) => malId);
+  };
+  assert.deepEqual(await load(), [1]);
+  fail = false;
+  assert.deepEqual(await load(), [1, 20]);
+});
+
 test('leaves the calendar as it is without a token or when the service fails', async () => {
   const entries = [entry(1, 3)];
   await createSubtitles(undefined, () => assert.fail('should not fetch'))(now, entries);
